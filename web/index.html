@@ -543,7 +543,8 @@ function fetchLineData(line,opts){
     var bb=[90,180,-90,-180];ways.forEach(function(w){w.geometry.forEach(function(g){if(g.lat<bb[0])bb[0]=g.lat;if(g.lon<bb[1])bb[1]=g.lon;if(g.lat>bb[2])bb[2]=g.lat;if(g.lon>bb[3])bb[3]=g.lon})});
     var sq='[out:json][timeout:120];nw["railway"~"^(station|halt)$"]["name"]["station"!~"^(subway|light_rail|tram|monorail|funicular)$"]('+[bb[0]-.003,bb[1]-.003,bb[2]+.003,bb[3]+.003].map(function(x){return x.toFixed(4)}).join(',')+');out tags center;';
     prog(6,'Trazado descargado. Buscando estaciones…');
-    return opQuery(sq,opts.signal).then(function(js){return js.elements||[]},function(e){if(opts.signal&&opts.signal.aborted)throw e;return []}).then(function(st){
+    /* sin estaciones el perfil queda incompleto: en la preparación se reintenta más tarde; en pantalla se sigue sin ellas */
+    return opQuery(sq,opts.signal).then(function(js){return js.elements||[]},function(e){if((opts.signal&&opts.signal.aborted)||opts.strictStations)throw e;return []}).then(function(st){
       return {ways:ways,st:st.filter(function(e){return e.tags&&e.tags.name&&!excludedNet(e.tags)})};
     });
   });
@@ -1072,8 +1073,9 @@ function loadPrecalc(){
 /* ---------- Panel de preparación (abrir la web con ?preparar) ---------- */
 var PREP_DB=null;
 function prepDb(){if(PREP_DB)return Promise.resolve(PREP_DB);return new Promise(function(res,rej){var r=indexedDB.open('perfiles_lineas',1);r.onupgradeneeded=function(){r.result.createObjectStore('lineas')};r.onsuccess=function(){PREP_DB=r.result;res(PREP_DB)};r.onerror=function(){rej(r.error)}})}
-function prepGet(id){return prepDb().then(function(db){return new Promise(function(res){var t=db.transaction('lineas').objectStore('lineas').get(id);t.onsuccess=function(){res(t.result||null)};t.onerror=function(){res(null)}})})}
-function prepPut(id,v){return prepDb().then(function(db){return new Promise(function(res){var t=db.transaction('lineas','readwrite');t.objectStore('lineas').put(v,id);t.oncomplete=function(){res()};t.onerror=function(){res()}})})}
+function prepGet(id){id=prepKey(id);return prepDb().then(function(db){return new Promise(function(res){var t=db.transaction('lineas').objectStore('lineas').get(id);t.onsuccess=function(){res(t.result||null)};t.onerror=function(){res(null)}})})}
+function prepKey(id){return /^\d+$/.test(String(id))?+id:id}
+function prepPut(id,v){id=prepKey(id);return prepDb().then(function(db){return new Promise(function(res){var t=db.transaction('lineas','readwrite');t.objectStore('lineas').put(v,id);t.oncomplete=function(){res()};t.onerror=function(){res()}})})}
 function prepAll(){return prepDb().then(function(db){return new Promise(function(res){var out={},t=db.transaction('lineas').objectStore('lineas').openCursor();t.onsuccess=function(){var c=t.result;if(c){out[c.key]=c.value;c.continue()}else res(out)}})})}
 var prepRunning=false;
 function showPrepPanel(){
@@ -1129,7 +1131,7 @@ function prepRun(){
         prepLog('Terminado. Pulsa «Descargar fichero».');prepRefresh();return}
       var t=tasks[i++],line=t.line,lbl=(t.kind==='enr'?'Completando ':'Calculando ')+lineLabel(line);
       prepLog(lbl+'…');
-      var o={step:500,waitOn429:true,onProg:function(p,m){setPrepState('Tarea '+i+'/'+tasks.length+(t.near?' · nudo':'')+': <b>'+escH(lbl)+'</b><br>'+escH(m))}};
+      var o={step:500,waitOn429:true,strictStations:true,onProg:function(p,m){setPrepState('Tarea '+i+'/'+tasks.length+(t.near?' · nudo':'')+': <b>'+escH(lbl)+'</b><br>'+escH(m))}};
       var job=t.kind==='enr'?prepGet(t.key).then(function(p){return enrichLineProfile(p,line,o)}):computeLineProfile(line,o);
       job.then(function(prof){return prepPut(t.key,prof).then(function(){prepLog((prof.chk&&prof.chk.estado!=='ok'?'⚠ ':'✔ ')+lineLabel({ref:prof.ref,name:prof.name})+' ('+prof.km.toFixed(1)+' km, '+prof.st.length+' estaciones, '+((prof.ramales||[]).length)+' ramales)'+(prof.chk&&prof.chk.estado!=='ok'?' · revisar: '+prof.chk.motivos.join('; '):''))})})
         .then(function(){return 1500},function(e){fails++;var m=(e&&e.message)||'error';prepLog('✘ '+lineLabel(line)+': '+m);
