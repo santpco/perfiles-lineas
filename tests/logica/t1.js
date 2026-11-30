@@ -49,7 +49,7 @@ T('from/to tienen prioridad',JSON.stringify(ctx.lineEnds({name:'X-Y',from:'A',to
 const prof={p:[[0,10,0,0,'t',100],[1,20,0,0,'',120],[2,30,0,0,'',0]],st:[['Canviador',0,10,0,0],['València - Estació del Nord',2,30,0,0]]};
 const o=ctx.orientProfile(JSON.parse(JSON.stringify(prof)),{name:'Línia València-Canviador de la Boella'});
 T('orienta: km 0 en València',o.st[0][0].startsWith('València')&&o.st[0][1]===0,JSON.stringify(o.st));
-T('orienta: tramos desplazados bien',JSON.stringify(o.p)===JSON.stringify([[0,30,0,0,'',120],[1,20,0,0,'t',100],[2,10,0,0,'',0]]),JSON.stringify(o.p));
+T('orienta: tramos desplazados bien',JSON.stringify(o.p.map(r=>r.slice(0,6)))===JSON.stringify([[0,30,0,0,'',120],[1,20,0,0,'t',100],[2,10,0,0,'',0]]),JSON.stringify(o.p));
 const o2=ctx.orientProfile(JSON.parse(JSON.stringify(prof)),{name:'Línea 999'});
 T('sin pistas: no cambia',o2.st[0][0]==='Canviador');
 console.log(`OK ${ok}  FALLOS ${bad}`);

@@ -19,7 +19,8 @@ for (const f of ['script0.js', 'script1.js']) run('sintaxis ' + f, ['--check', p
 run('lógica: trazado, estructuras, sentido', [L('t1.js'), S1], o => /FALLOS 0/.test(o));
 run('lógica: cambio de servidor', [L('t2.js'), S1], o => /OK: pasa al segundo servidor/.test(o));
 run('lógica: tope de pendiente y reparación', [L('t3.js'), S1], o => /FALLOS 0/.test(o));
-run('lógica: rutas entre estaciones (fichero real)', [L('t4.js'), S1, RUTA], o => /grafo/.test(o) && !/SIN CAMINO|NO ENCUENTRO/.test(o));
+run('lógica: ramales y ancho de vía (datos inventados)', [L('t7.js'), S1], o => /FALLOS 0/.test(o));
+run('lógica: búsqueda, ancho y opciones de ruta (fichero real)', [L('t6.js'), S1], o => /FALLOS 0/.test(o));
 let pw = true; try { require.resolve('playwright') } catch (e) { pw = false }
 if (!pw) console.log('… pruebas en navegador omitidas: instala con «npm install» y «npx playwright install chromium»');
 else {

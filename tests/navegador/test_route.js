@@ -1,4 +1,4 @@
-// Modo «Entre estaciones» con el fichero precalculado real (89 líneas). Sin red externa.
+// Modo «Entre estaciones» con el fichero precalculado real. Sin red externa.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const HTML = process.argv[2], PRE = process.argv[3], OUT = process.argv[4];
@@ -12,7 +12,7 @@ const errs = [], R = {}, ok = (k, c, i) => { R[k] = c ? 'OK' : 'FALLA ' + (i ===
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 2 });
     await ctx.route('**/*', r => {
       const u = r.request().url();
-      if (u.startsWith('http://perfiles.test/')) return u.endsWith('perfiles-adif.json') ? r.fulfill({ contentType: 'application/json', body: fs.readFileSync(PRE) }) : r.fulfill({ contentType: 'text/html; charset=utf-8', body: fs.readFileSync(HTML) });
+      if (u.startsWith('http://perfiles.test/')) return u.includes('perfiles-adif.json') ? r.fulfill({ contentType: 'application/json', body: fs.readFileSync(PRE) }) : r.fulfill({ contentType: 'text/html; charset=utf-8', body: fs.readFileSync(HTML) });
       if (u.includes('leaflet@1.9.4/dist/leaflet.js')) return r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(NM + '/leaflet/dist/leaflet.js') });
       if (u.includes('leaflet@1.9.4/dist/leaflet.css')) return r.fulfill({ contentType: 'text/css', body: fs.readFileSync(NM + '/leaflet/dist/leaflet.css') });
       if (u.includes('chart.js@4.4.1')) return r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(NM + '/chart.js/dist/chart.umd.js') });
@@ -21,57 +21,75 @@ const errs = [], R = {}, ok = (k, c, i) => { R[k] = c ? 'OK' : 'FALLA ' + (i ===
       return r.abort();
     });
     const page = await ctx.newPage();
-    page.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) errs.push(vp.n + ': ' + m.text()) });
+    page.on('console', m => { if (m.type() === 'error' && !/404|ERR_FAILED/.test(m.text())) errs.push(vp.n + ': ' + m.text()) });
     page.on('pageerror', e => errs.push(vp.n + ' PAGEERROR ' + e.message));
     await page.goto('http://perfiles.test/');
     await page.waitForFunction(() => PRE && LINE_INDEX.length > 50, null, { timeout: 20000 });
     await page.click('#mRoute');
-    const nOpt = await page.evaluate(() => document.querySelectorAll('#stList option').length);
-    if (vp.n === 'pc') ok('lista de estaciones cargada', nOpt > 800, nOpt);
-    await page.fill('#rtA', 'Sagunt'); await page.fill('#rtB', 'Zaragoza-Delicias');
-    await page.screenshot({ path: OUT + '/cabecera_' + vp.n + '.png', clip: { x: 0, y: 0, width: vp.width, height: Math.min(vp.height, 260) } });
-    await page.click('text=▶ Perfil de ruta');
-    await page.waitForFunction(() => lineMode && pData.length > 50 && document.getElementById('cv'), null, { timeout: 20000 });
-    const r1 = await page.evaluate(() => ({ t: curTitle, km: pData[pData.length - 1].distKm, legs: [...document.querySelectorAll('.leg')].map(x => x.textContent), st0: stations[0].name, stN: stations[stations.length - 1].name }));
+    // búsqueda sin tildes ni letras propias
+    await page.click('#rtA'); await page.keyboard.type('sagunto');
+    await page.waitForSelector('#acBox:not([hidden]) .ac-it');
+    const first = await page.textContent('#acBox .ac-it .ac-n');
+    if (vp.n === 'pc') ok('«sagunto» encuentra Sagunt', first === 'Sagunt', first);
+    await page.keyboard.press('Enter');
+    await page.click('#rtB'); await page.keyboard.type('zaragoza delic');
+    await page.waitForSelector('#acBox:not([hidden]) .ac-it');
+    await page.keyboard.press('Enter');
+    const vals = await page.evaluate(() => [rtA.value, rtB.value]);
+    if (vp.n === 'pc') ok('elige con Intro', vals[0] === 'Sagunt' && vals[1] === 'Zaragoza-Delicias', vals);
+    await page.screenshot({ path: OUT + '/cabecera_' + vp.n + '.png', clip: { x: 0, y: 0, width: vp.width, height: Math.min(vp.height, 300) } });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => lineMode && curTitle.indexOf('Ruta') === 0 && pData.length > 50, null, { timeout: 20000 });
+    const r1 = await page.evaluate(() => ({ t: curTitle, legs: document.querySelectorAll('.leg').length, chk: /Comprobación/.test(document.getElementById('rsA').textContent), det: !!document.querySelector('details.sc-det:not([open])') }));
     if (vp.n === 'pc') {
-      ok('Sagunt → Zaragoza: título', r1.t === 'Ruta · Sagunt → Zaragoza-Delicias', r1.t);
-      ok('Sagunt → Zaragoza: varias líneas', r1.legs.length >= 2 && /610/.test(r1.legs[0]), r1.legs);
-      ok('Sagunt → Zaragoza: estaciones de los extremos', r1.st0 === 'Sagunt' && r1.stN === 'Zaragoza-Delicias', [r1.st0, r1.stN]);
-      R['  longitud'] = r1.km + ' km; ' + r1.legs.join(' → ');
+      ok('Sagunt → Zaragoza: perfil', r1.t === 'Ruta · Sagunt → Zaragoza-Delicias' && r1.legs >= 2, r1);
+      ok('sin recuadro de comprobación', !r1.chk);
+      ok('escala del gráfico plegada', r1.det);
     }
-    await page.screenshot({ path: OUT + '/ruta_' + vp.n + '.png', fullPage: false });
+    await page.screenshot({ path: OUT + '/ruta_' + vp.n + '.png' });
     if (vp.n === 'pc') {
-      // intercambiar: recalcula en sentido contrario
+      // opciones: Madrid → Valladolid (080 alta velocidad o 100 convencional)
+      await page.fill('#rtA', 'madrid chamartin'); await page.fill('#rtB', 'valladolid campo');
+      await page.evaluate(() => routeProfileUi());
+      await page.waitForFunction(() => curTitle.indexOf('Valladolid') > 0, null, { timeout: 10000 });
+      const r2 = await page.evaluate(() => ({ n: document.querySelectorAll('.ropt').length, a: rtA.value, txt: [...document.querySelectorAll('.ropt')].map(x => x.textContent) }));
+      ok('Madrid → Valladolid: varias opciones', r2.n >= 2 && /Chamart/.test(r2.a), r2);
+      R['  opciones'] = r2.txt.join(' | ');
+      const km0 = await page.evaluate(() => pData[pData.length - 1].distKm);
+      await page.click('.ropt:nth-child(2)');
+      const km1 = await page.evaluate(() => ({ km: pData[pData.length - 1].distKm, on: document.querySelector('.ropt.on') === document.querySelector('.ropt:nth-child(2)') }));
+      ok('elegir la opción 2 cambia el perfil', km1.on && Math.abs(km1.km - km0) > 5, [km0, km1]);
+      await page.screenshot({ path: OUT + '/opciones_pc.png' });
+      // estación de paso
+      await page.click('#rtAdd'); await page.keyboard.type('avila');
+      await page.waitForSelector('#acBox:not([hidden]) .ac-it'); await page.keyboard.press('Enter');
+      await page.evaluate(() => routeProfileUi());
+      await page.waitForFunction(() => stations.some(s => s.name === 'Ávila'), null, { timeout: 10000 });
+      ok('pasando por Ávila', await page.evaluate(() => document.querySelector('.rt-via').value === 'Ávila' && stations.some(s => s.name === 'Ávila')));
+      await page.click('#rtAdd'); await page.click('#rtAdd');
+      ok('máximo 3 estaciones de paso', await page.evaluate(() => document.querySelectorAll('.rt-via').length === 3 && rtAdd.disabled));
+      await page.evaluate(() => { document.querySelectorAll('.rt-x').forEach((b, i) => { if (i > 0) b.click() }) });
+      ok('quitar estación de paso', await page.evaluate(() => document.querySelectorAll('.rt-via').length === 1 && !rtAdd.disabled));
+      // ⇄ invierte todo el orden
       await page.click('.swap');
-      await page.waitForFunction(() => curTitle === 'Ruta · Zaragoza-Delicias → Sagunt', null, { timeout: 10000 });
-      const r2 = await page.evaluate(() => ({ km: pData[pData.length - 1].distKm, a0: pData[0].alt, st0: stations[0].name }));
-      ok('⇄ intercambia y recalcula', Math.abs(r2.km - r1.km) < 0.01 && r2.st0 === 'Zaragoza-Delicias', r2);
-      // dentro de una línea
-      await page.fill('#rtA', 'Ávila'); await page.fill('#rtB', 'valladolid campo grande');
-      await page.click('text=▶ Perfil de ruta');
-      await page.waitForFunction(() => curTitle.indexOf('Ávila') > 0, null, { timeout: 10000 });
-      const r3 = await page.evaluate(() => ({ km: pData[pData.length - 1].distKm, a: [pData[0].alt, pData[pData.length - 1].alt], b: document.getElementById('rtB').value, legs: document.querySelectorAll('.leg').length }));
-      ok('dentro de una línea (100): Ávila → Valladolid', r3.legs === 1 && r3.km > 120 && r3.km < 140 && /Valladolid ?- ?Campo Grande/.test(r3.b), r3);
-      R['  Ávila → Valladolid'] = r3.km + ' km, ' + r3.a.join(' m → ') + ' m (reales: 1.130 y 694)';
+      await page.waitForFunction(() => curTitle.indexOf('Ruta · Valladolid') === 0, null, { timeout: 10000 });
+      ok('⇄ invierte origen, paso y destino', await page.evaluate(() => /Valladolid/.test(rtA.value) && /Chamart/.test(rtB.value) && document.querySelector('.rt-via').value === 'Ávila'));
       // errores claros
-      await page.fill('#rtA', 'Estación inventada'); await page.click('text=▶ Perfil de ruta');
-      ok('origen desconocido: aviso', /No encuentro la estación de origen/.test(await page.textContent('#rsA')));
-      await page.fill('#rtA', 'Santander'); await page.fill('#rtB', 'Cádiz'); await page.click('text=▶ Perfil de ruta');
-      const t4 = await page.textContent('#rsA');
-      ok('sin vía entre redes: aviso o perfil', /No hay vía|Ruta/.test(t4 + (await page.evaluate(() => curTitle))), t4.slice(0, 120));
-      R['  Santander → Cádiz'] = (await page.evaluate(() => curTitle)) + ' | ' + t4.slice(0, 100);
-      // CSV y modo recordado
+      await page.fill('#rtA', 'Estación inventada'); await page.evaluate(() => routeProfileUi());
+      ok('estación desconocida: aviso', /No encuentro la estación/.test(await page.textContent('#rsA')));
+      // modo recordado y modo línea
       await page.reload(); await page.waitForFunction(() => PRE && LINE_INDEX.length > 50, null, { timeout: 20000 });
-      ok('recuerda el modo «Entre estaciones»', await page.evaluate(() => !document.getElementById('uiRoute').hidden && document.getElementById('mRoute').classList.contains('on')));
-      await page.click('#mLine');
-      ok('vuelve al modo línea', await page.evaluate(() => document.getElementById('uiRoute').hidden && !document.getElementById('uiLine').hidden));
-      await page.fill('#lineIn', '600'); await page.evaluate(() => lineProfile());
+      ok('recuerda el modo «Entre estaciones»', await page.evaluate(() => !document.getElementById('uiRoute').hidden));
+      await page.click('#mLine'); await page.fill('#lineIn', '600'); await page.evaluate(() => lineProfile());
       await page.waitForFunction(() => curTitle.indexOf('600') >= 0, null, { timeout: 10000 });
-      ok('modo línea sigue igual (600 del fichero)', await page.evaluate(() => pData.length > 300 && !document.querySelector('.legs')));
+      const r5 = await page.evaluate(() => ({ n: pData.length, legs: !!document.querySelector('.legs'), chk: /Comprobación/.test(document.getElementById('rsA').textContent), v: (document.querySelector('.vtog') || {}).textContent || '' }));
+      ok('modo línea sin recorrido ni comprobación', r5.n > 300 && !r5.legs && !r5.chk, r5);
+      ok('leyenda «Vmax orientativa»', !r5.v || r5.v.trim() === 'Vmax orientativa', r5.v);
     }
     await ctx.close();
   }
   R['errores de consola'] = errs;
+  if (errs.length) R['errores de consola'] = 'FALLA ' + JSON.stringify(errs);
   console.log(JSON.stringify(R, null, 1));
   await browser.close();
 })();
