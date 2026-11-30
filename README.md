@@ -30,8 +30,7 @@ Web para hacer perfiles de altitud de líneas de ferrocarril en España.
 
 Netlify publica la carpeta `web/` (ver `netlify.toml`).
 
-- Con el repositorio enlazado en Netlify: cada cambio en la rama `main` se publica solo.
-- A mano: en Netlify, abre el sitio, ve a «Deploys» y arrastra la carpeta `web/`.
+- El sitio está enlazado a este repositorio: cada cambio en la rama `main` se publica solo, en uno o dos minutos.
 
 ## Preparar las líneas (fichero precalculado)
 
