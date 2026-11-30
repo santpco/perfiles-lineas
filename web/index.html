@@ -1085,18 +1085,10 @@ function showPrepPanel(){
    - «calcular»: líneas sin perfil (de OSM o del catálogo oficial que faltan en OSM);
    - «completar»: líneas con perfil pero sin ancho de vía ni ramales.
    Orden: primero las que pasan por los nudos (Madrid, Barcelona, Valencia, Bilbao, Sevilla), luego por número. */
+var PREP_NODE_REFS=['300','310','320'];
 var PREP_NODES=[['Madrid',40.4168,-3.7038],['Barcelona',41.3851,2.1734],['València',39.4699,-0.3763],['Bilbao',43.263,-2.935],['Sevilla',37.3891,-5.9845]],PREP_NODE_KM=35;
 function nearNode(pts){var best=1e9;for(var i=0;i<pts.length;i+=Math.max(1,Math.floor(pts.length/400)))PREP_NODES.forEach(function(n){var d=hav(pts[i][0],pts[i][1],n[1],n[2]);if(d<best)best=d});return best/1000}
 function refKey(r){r=String(r||'').replace(/^0+/,'');return /^\d+$/.test(r)?('00'+r).slice(-3):String(r)}
-/* posición aproximada de una línea que aún no tiene perfil (unas pocas vías con su número) */
-function probeLine(ref){
-  var ck='perfiles_sonda_'+ref;try{var c=JSON.parse(localStorage.getItem(ck)||'null');if(c)return Promise.resolve(c)}catch(e){}
-  var num=ref.replace(/^0+/,'');
-  return opQuery('[out:json][timeout:60];(way["ref"="'+ref+'"]('+SPAIN_BBOX+');'+(num!==ref?'way["ref"="'+num+'"]('+SPAIN_BBOX+');':'')+');out center 40;').then(function(j){
-    var p=(j.elements||[]).filter(function(e){return e.center&&!excludedNet(e.tags)}).map(function(e){return [e.center.lat,e.center.lon]});
-    try{localStorage.setItem(ck,JSON.stringify(p))}catch(e){}return p;
-  }).catch(function(){return []});
-}
 function prepTasks(all){
   var tasks=[],haveRef={};
   LINE_INDEX.forEach(function(l){haveRef[refKey(l.ref)]=1;var p=all[l.id]||(PRE&&PRE.lines&&PRE.lines[l.id]);
@@ -1104,20 +1096,17 @@ function prepTasks(all){
     else if(!p.anchos)tasks.push({kind:'enr',key:l.id,line:l,pts:p.p.map(function(r){return [r[2],r[3]]})});
   });
   Object.keys(OFI_KM).forEach(function(r){if(haveRef[r])return;var k='ref'+r,p=all[k];
-    if(!p||p.error)tasks.push({kind:'calc',key:k,line:{id:k,ref:r,name:''},pts:null,probe:true});
+    if(!p||p.error)tasks.push({kind:'calc',key:k,line:{id:k,ref:r,name:''},pts:null});
     else if(!p.anchos)tasks.push({kind:'enr',key:k,line:{id:k,ref:r,name:p.name},pts:p.p.map(function(r2){return [r2[2],r2[3]]})});
   });
   return tasks;
 }
 function prepOrder(tasks){
-  /* sondas para las líneas sin geometría (una consulta ligera cada una) */
-  var todo=tasks.filter(function(t){return !t.pts}),i=0;
-  function next(){if(i>=todo.length)return Promise.resolve();var t=todo[i++];setPrepState('Ordenando tareas: '+i+'/'+todo.length+' (línea '+t.line.ref+')');return probeLine(refKey(t.line.ref)).then(function(p){t.pts=p}).then(next)}
-  return next().then(function(){
-    tasks.forEach(function(t){t.near=t.pts&&t.pts.length?nearNode(t.pts)<=PREP_NODE_KM:false});
-    tasks.sort(function(a,b){return (b.near-a.near)||refKey(a.line.ref).localeCompare(refKey(b.line.ref))});
-    return tasks;
-  });
+  /* Líneas con perfil: «nudo» si pasan a menos de 35 km de un nudo. Líneas sin perfil (aún sin geometría):
+     «nudo» las 9xx (enlaces dentro de los núcleos) y las de PREP_NODE_REFS. Una consulta previa por línea tardaba minutos con los servidores saturados. */
+  tasks.forEach(function(t){t.near=t.pts&&t.pts.length?nearNode(t.pts)<=PREP_NODE_KM:(/^9/.test(refKey(t.line.ref))||PREP_NODE_REFS.indexOf(refKey(t.line.ref))>=0)});
+  tasks.sort(function(a,b){return (b.near-a.near)||refKey(a.line.ref).localeCompare(refKey(b.line.ref))});
+  return Promise.resolve(tasks);
 }
 function setPrepState(h){var el=document.getElementById('prepState');if(el)el.innerHTML=h}
 function prepRefresh(){return prepAll().then(function(all){var t=prepTasks(all),n=0;for(var k in all)if(all[k]&&!all[k].error)n++;
