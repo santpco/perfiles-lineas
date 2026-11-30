@@ -36,6 +36,29 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 .rt-f{position:relative;display:inline-flex;align-items:center}
 .rt-f::before{content:'';position:absolute;left:11px;width:8px;height:8px;border-radius:50%;background:#2d6a4f;box-shadow:0 0 0 2px #fff,0 0 0 3px #2d6a4f;pointer-events:none}
 .rt-f.dst::before{background:#c53030;box-shadow:0 0 0 2px #fff,0 0 0 3px #c53030}
+.rt-f.via::before{background:#9ca3af;box-shadow:0 0 0 2px #fff,0 0 0 3px #9ca3af}
+.rt-f.via .line-in{width:150px;padding-right:24px}
+.rt-x{position:absolute;right:6px;border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:8px}
+.rt-x:hover{color:#c53030;background:#fef2f2}
+.rt-add{font-size:11px;padding:6px 10px}
+.rt-add:disabled{opacity:.4;cursor:default}
+.rt-sel{font:inherit;font-size:11px;border:1px solid var(--brd);border-radius:14px;padding:6px 26px 6px 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;appearance:none;-webkit-appearance:none;color:var(--txt);cursor:pointer}
+.rt-sel:focus{outline:none;border-color:var(--c1)}
+.ac-box{position:fixed;z-index:3000;background:#fff;border:1px solid var(--brd);border-radius:12px;box-shadow:0 10px 30px rgba(17,24,39,.16);max-height:320px;overflow:auto;padding:4px;max-width:min(420px,calc(100vw - 16px))}
+.ac-it{display:flex;flex-direction:column;gap:1px;padding:7px 10px;border-radius:8px;cursor:pointer}
+.ac-it.on,.ac-it:hover{background:#f3f4f6}
+.ac-n{font-size:12px;font-weight:600;color:var(--txt)}
+.ac-m{font-size:10px;color:var(--muted)}
+.ac-empty{font-size:11px;color:var(--muted);padding:8px 10px}
+.route-box{margin-bottom:10px}
+.ropts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:4px 0 10px}
+.ropt{font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;border:1px solid var(--brd);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;transition:.15s}
+.ropt:hover{border-color:#9ca3af}
+.ropt.on{border-color:var(--c1);box-shadow:0 0 0 1px var(--c1);background:#f9fafb}
+.ropt-h{display:flex;justify-content:space-between;gap:6px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ropt-h b{color:var(--txt);font-size:12px;text-transform:none;letter-spacing:0}
+.ropt-l{font-size:11px;color:var(--txt)}
+.ropt-g{font-size:10px;color:var(--muted)}
 .rt-f .line-in{width:190px;padding-left:26px}
 .swap{padding:6px 9px;font-size:13px}
 .rt-n{font-size:10px;color:var(--muted)}
@@ -83,6 +106,13 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
 .stn-i{width:100%;border:1px solid var(--brd);border-radius:12px;padding:3px 10px;font-size:11px;font-family:inherit;color:var(--txt);background:#fff}
 .stn-i:focus{outline:none;border-color:var(--c1)}
 .sec-t{font-size:11px;font-weight:700;color:var(--muted);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.03em}
+.sc-det{margin:6px 0 10px}
+.st-w{grid-column:1/-1}.st-t{font-size:13px!important}
+.sc-det>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;user-select:none;margin:0;padding:6px 0}
+.sc-det>summary::-webkit-details-marker{display:none}
+.sc-det>summary::after{content:'';width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-left:2px;transition:transform .15s}
+.sc-det[open]>summary::after{transform:rotate(45deg)}
+.sc-det>summary:hover{color:var(--txt)}
 .sc-group{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .sc-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .sc-row label{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;white-space:nowrap}
@@ -112,7 +142,7 @@ body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--t
   <div class="brand"><div class="app-title">Perfiles de vías ferroviarias</div></div>
   <div class="top-groups">
     <div class="top-cluster"><span class="cluster-label">Puntos</span><span id="ptL">0 puntos</span><button class="b" onclick="undo()">↩ Deshacer</button><button class="b br" onclick="clearAll()">✕ Limpiar</button></div>
-    <div class="top-cluster line"><div class="seg" role="tablist" aria-label="Cómo generar el perfil"><button id="mLine" class="on" role="tab" aria-selected="true" onclick="setLineUi('line')">Línea</button><button id="mRoute" role="tab" aria-selected="false" onclick="setLineUi('route')">Entre estaciones</button></div><span id="uiLine" class="ui-part"><input id="lineIn" class="line-in" list="lineList" placeholder="Nº o nombre (ej. 100)" onkeydown="if(event.key==='Enter')lineProfile()" /><datalist id="lineList"></datalist><button class="b bg" onclick="lineProfile()">▶ Perfil de línea</button></span><span id="uiRoute" class="ui-part" hidden><label class="rt-f org" title="Estación de origen"><input id="rtA" class="line-in" list="stList" placeholder="Origen" autocomplete="off" onkeydown="if(event.key==='Enter')document.getElementById('rtB').focus()" /></label><button class="b swap" onclick="swapRoute()" title="Intercambiar origen y destino" aria-label="Intercambiar origen y destino">⇄</button><label class="rt-f dst" title="Estación de destino"><input id="rtB" class="line-in" list="stList" placeholder="Destino" autocomplete="off" onkeydown="if(event.key==='Enter')routeProfileUi()" /></label><datalist id="stList"></datalist><button class="b bg" onclick="routeProfileUi()">▶ Perfil de ruta</button><span id="rtN" class="rt-n"></span></span></div>
+    <div class="top-cluster line"><div class="seg" role="tablist" aria-label="Cómo generar el perfil"><button id="mLine" class="on" role="tab" aria-selected="true" onclick="setLineUi('line')">Línea</button><button id="mRoute" role="tab" aria-selected="false" onclick="setLineUi('route')">Entre estaciones</button></div><span id="uiLine" class="ui-part"><input id="lineIn" class="line-in" list="lineList" placeholder="Nº o nombre (ej. 100)" onkeydown="if(event.key==='Enter')lineProfile()" /><datalist id="lineList"></datalist><button class="b bg" onclick="lineProfile()">▶ Perfil de línea</button></span><span id="uiRoute" class="ui-part" hidden><label class="rt-f org" title="Estación de origen"><input id="rtA" class="line-in" placeholder="Origen" autocomplete="off" /></label><span id="rtVias" class="ui-part"></span><button type="button" class="b swap" onclick="swapRoute()" title="Invertir el orden de las estaciones" aria-label="Invertir el orden de las estaciones">⇄</button><label class="rt-f dst" title="Estación de destino"><input id="rtB" class="line-in" placeholder="Destino" autocomplete="off" /></label><button type="button" id="rtAdd" class="b rt-add" onclick="addVia()" title="Añadir una estación de paso (máximo 3)">＋ Paso</button><select id="rtG" class="rt-sel" title="Ancho de vía" aria-label="Ancho de vía"><option value="any">Cualquier ancho</option><option value="I">Ibérico 1.668</option><option value="U">UIC 1.435</option><option value="M">Métrico 1.000</option></select><button type="button" class="b bg" onclick="routeProfileUi()">▶ Perfil de ruta</button><span id="rtN" class="rt-n"></span></span></div>
     <div class="top-cluster primary"><span class="cluster-label">Archivo y perfil</span><button class="b" onclick="importCSV()">📂 Importar CSV</button><button class="b bg" id="goBtn" onclick="generate()" disabled>▶ Generar perfil ferroviario</button></div>
   </div>
 </div>
@@ -166,27 +196,27 @@ function setInfoBox(msg){document.getElementById('prA').style.display='none';doc
 function fetchElev(points,onProg,onDone){if(inCooldown()){onDone('El servicio está temporalmente limitado. Espera '+formatRetryWait(remainingCooldownSec())+' y vuelve a intentarlo.',null);return}var jobId=beginNewJob('Generar perfil');var results=new Array(points.length);for(var i=0;i<results.length;i++)results[i]=null;var missing=[],fromCache=0;for(var k=0;k<points.length;k++){var key=coordKey(points[k].lat,points[k].lon);if(elevCache.hasOwnProperty(key)&&elevCache[key]!=null){results[k]=elevCache[key];fromCache++}else missing.push({lat:points[k].lat,lon:points[k].lon,oi:k})}if(!missing.length){onProg(100,'Altitudes obtenidas de caché local ('+fromCache+' puntos)');fillNulls(results);onDone(null,results);return}var BATCH=50,MAX_RETRIES=4,BASE_WAIT=5000,batches=[];for(var i2=0;i2<missing.length;i2+=BATCH)batches.push(missing.slice(i2,i2+BATCH));var bIdx=0,total=batches.length;function next(){if(jobId!==currentJobId)return;if(bIdx>=total){fillNulls(results);onDone(null,results);return}var batch=batches[bIdx],lats=[],lons=[];for(var i=0;i<batch.length;i++){lats.push(batch[i].lat.toFixed(4));lons.push(batch[i].lon.toFixed(4))}var url='https://api.open-meteo.com/v1/elevation?latitude='+lats.join(',')+'&longitude='+lons.join(',');requestBatch(url,batch,0)}function requestBatch(url,batch,attempt){if(jobId!==currentJobId)return;fetch(url,{signal:currentAbort.signal}).then(function(r){if(r.status===429){var retryAfter=parseInt(r.headers.get('Retry-After')||'',10);var waitSec=(isFinite(retryAfter)&&retryAfter>0)?retryAfter+5:Math.min(300,60*Math.max(1,attempt+1));setCooldownMs(waitSec*1000);throw {type:'rate_limit',waitSec:waitSec}}if(!r.ok)throw {type:'http',status:r.status};return r.json()}).then(function(data){if(jobId!==currentJobId)return;if(data&&data.elevation&&data.elevation.length){for(var i=0;i<data.elevation.length;i++){var val=data.elevation[i],oi=batch[i].oi;results[oi]=val;elevCache[coordKey(batch[i].lat,batch[i].lon)]=val}scheduleSaveElevCache()}bIdx++;var pct=Math.round(bIdx/total*100);var msg='Consultando altitudes ('+bIdx+'/'+total+' lotes)…';if(fromCache)msg+=' '+fromCache+' puntos desde caché.';onProg(pct,msg);activeTimeouts.push(setTimeout(next,BASE_WAIT))}).catch(function(err){if(jobId!==currentJobId)return;if(err&&err.name==='AbortError')return;if(err&&err.type==='rate_limit'){cancelCurrentJob('HTTP 429');onDone('Servicio saturado (HTTP 429). Se ha detenido la generación para proteger la API. Espera '+formatRetryWait(err.waitSec)+' antes de volver a intentarlo.',null);return}if(attempt<MAX_RETRIES){var waitMs=Math.min(30000,BASE_WAIT*Math.pow(2,attempt));onProg(Math.round((bIdx/Math.max(1,total))*100),'Reintentando lote '+(bIdx+1)+'/'+total+' en '+Math.round(waitMs/1000)+' s…');activeTimeouts.push(setTimeout(function(){requestBatch(url,batch,attempt+1)},waitMs))}else{cancelCurrentJob('Error de red/API');onDone('No se pudieron obtener altitudes tras varios intentos. Prueba de nuevo en unos minutos.',null)}})}onProg(2,'Preparando consulta de altitudes…');if(fromCache)onProg(4,'Usando caché local para '+fromCache+' punto'+(fromCache!==1?'s':'')+'…');next()}
 function generate(){if(pts.length<2)return;if(inCooldown()){setAltitudeError('El servicio está en enfriamiento temporal. Espera '+formatRetryWait(remainingCooldownSec())+' y vuelve a intentarlo.');return}document.getElementById('goBtn').disabled=true;showPr(pts.length+' puntos',5,'Consultando altitud de puntos marcados…');var ptsCopy=[];for(var i=0;i<pts.length;i++)ptsCopy.push({lat:pts[i].lat,lon:pts[i].lon});fetchElev(ptsCopy,function(pct,msg){showPr('Altitudes… '+pct+'%',5+pct*.9,msg||'Copernicus DEM (solo puntos marcados)')},function(err,elevs){if(!err&&elevs&&hasV(elevs)){finishRailProfile(elevs);return}setAltitudeError(err||'No se pudieron obtener altitudes.');document.getElementById('goBtn').disabled=false})}
 function finishRailProfile(ptElevs){var ptDists=[0];for(var i=1;i<pts.length;i++)ptDists.push(ptDists[i-1]+hav(pts[i-1].lat,pts[i-1].lon,pts[i].lat,pts[i].lon));var totalDist=ptDists[ptDists.length-1],STEP=100;pData=[];for(var seg=0;seg<pts.length-1;seg++){var segDist=hav(pts[seg].lat,pts[seg].lon,pts[seg+1].lat,pts[seg+1].lon),nSteps=Math.max(1,Math.round(segDist/STEP)),alt0=ptElevs[seg],alt1=ptElevs[seg+1];for(var s=0;s<nSteps;s++){var t=s/nSteps,lat=pts[seg].lat+t*(pts[seg+1].lat-pts[seg].lat),lon=pts[seg].lon+t*(pts[seg+1].lon-pts[seg].lon),distKm=(ptDists[seg]+t*segDist)/1000,alt=Math.round(alt0+t*(alt1-alt0));pData.push({distKm:distKm,alt:alt,lat:lat,lon:lon})}}var lastPt=pts[pts.length-1];pData.push({distKm:totalDist/1000,alt:Math.round(ptElevs[pts.length-1]),lat:lastPt.lat,lon:lastPt.lon});stations=[];for(var p=0;p<pts.length;p++)stations.push({idx:p,name:pts[p].name||'',distKm:ptDists[p]/1000,alt:Math.round(ptElevs[p]),lat:pts[p].lat,lon:pts[p].lon});renderProfile();document.getElementById('goBtn').disabled=false}
-function renderProfile(){document.getElementById('prA').style.display='none';document.getElementById('emMsg').style.display='none';var ra=document.getElementById('rsA');ra.style.display='block';var maxA=-999999,minA=999999,asc=0,desc=0;for(var i=0;i<pData.length;i++){if(pData[i].alt>maxA)maxA=pData[i].alt;if(pData[i].alt<minA)minA=pData[i].alt;if(i>0){var d=pData[i].alt-pData[i-1].alt;d>0?asc+=d:desc+=Math.abs(d)}}var dist=pData[pData.length-1].distKm;var sH='<div class="sec-t">🚉 Estaciones / puntos nombrados</div><table class="stn-t"><thead><tr><th>Nombre</th><th>Km</th><th>Alt.</th></tr></thead><tbody>';for(var s=0;s<stations.length;s++)sH+='<tr><td><input class="stn-i" type="text" placeholder="Punto '+(s+1)+'" value="'+escAttr(stations[s].name)+'" onchange="renStn('+s+',this.value)" /></td><td>'+stations[s].distKm.toFixed(3)+'</td><td>'+stations[s].alt+' m</td></tr>';sH+='</tbody></table>';ra.innerHTML='<div class="sec-t">📐 Escala del gráfico</div><div class="sc-group"><div class="sc-row"><label class="sc-axis">Eje X</label><label>mín</label><input class="sc-in" id="xMin" placeholder="auto" /><label>máx</label><input class="sc-in" id="xMax" placeholder="auto" /></div><div class="sc-row"><label class="sc-axis">Eje Y</label><label>mín</label><input class="sc-in" id="yMin" placeholder="auto" /><label>máx</label><input class="sc-in" id="yMax" placeholder="auto" /><button class="sc-btn" onclick="applyScale()">Aplicar</button></div></div><div class="sts"><div class="st"><div class="st-l">Distancia</div><div class="st-v">'+dist.toFixed(3)+'<span class="st-u"> km</span></div></div><div class="st"><div class="st-l">Desnivel</div><div class="st-v">'+(maxA-minA)+'<span class="st-u"> m</span></div></div><div class="st"><div class="st-l">Alt. máx</div><div class="st-v">'+maxA+'<span class="st-u"> m</span></div></div><div class="st"><div class="st-l">Alt. mín</div><div class="st-v">'+minA+'<span class="st-u"> m</span></div></div><div class="st"><div class="st-l">Ascenso</div><div class="st-v">'+asc+'<span class="st-u"> m</span></div></div><div class="st"><div class="st-l">Descenso</div><div class="st-v">'+desc+'<span class="st-u"> m</span></div></div></div><div class="cw"><canvas id="cv" height="220"></canvas></div>'+structLegend()+speedToggle()+sH+'<div class="action-grid"><button class="ab csv" onclick="dlCSV()">📥 Exportar CSV</button><button class="ab imp" onclick="importCSV()">📂 Importar CSV</button><button class="ab med" onclick="dlImgMedia()">🖼️ PNG media</button><button class="ab high" onclick="dlImgHigh()">🖼️ PNG alta resolución</button>'+(lineMode?'<button class="ab" onclick="reverseLine()">⇄ Invertir sentido</button>':'')+'</div>';drawChart()}
+function renderProfile(){document.getElementById('prA').style.display='none';document.getElementById('emMsg').style.display='none';var ra=document.getElementById('rsA');ra.style.display='block';var maxA=-999999,minA=999999,asc=0,desc=0;for(var i=0;i<pData.length;i++){if(pData[i].alt>maxA)maxA=pData[i].alt;if(pData[i].alt<minA)minA=pData[i].alt;if(i>0){var d=pData[i].alt-pData[i-1].alt;d>0?asc+=d:desc+=Math.abs(d)}}var dist=pData[pData.length-1].distKm;var sH='<div class="sec-t">🚉 Estaciones / puntos nombrados</div><table class="stn-t"><thead><tr><th>Nombre</th><th>Km</th><th>Alt.</th></tr></thead><tbody>';for(var s=0;s<stations.length;s++)sH+='<tr><td><input class="stn-i" type="text" placeholder="Punto '+(s+1)+'" value="'+escAttr(stations[s].name)+'" onchange="renStn('+s+',this.value)" /></td><td>'+stations[s].distKm.toFixed(3)+'</td><td>'+stations[s].alt+' m</td></tr>';sH+='</tbody></table>';ra.innerHTML='<details class="sc-det"><summary class="sec-t">📐 Escala del gráfico</summary><div class="sc-group"><div class="sc-row"><label class="sc-axis">Eje X</label><label>mín</label><input class="sc-in" id="xMin" placeholder="auto" /><label>máx</label><input class="sc-in" id="xMax" placeholder="auto" /></div><div class="sc-row"><label class="sc-axis">Eje Y</label><label>mín</label><input class="sc-in" id="yMin" placeholder="auto" /><label>máx</label><input class="sc-in" id="yMax" placeholder="auto" /><button class="sc-btn" onclick="applyScale()">Aplicar</button></div></div></details><div class="sts"><div class="st"><div class="st-l">Distancia</div><div class="st-v">'+dist.toFixed(3)+'<span class="st-u"> km</span></div></div><div class="st"><div class="st-l">Desnivel</div><div class="st-v">'+(maxA-minA)+'<span class="st-u"> m</span></div></div><div class="st"><div class="st-l">Alt. máx</div><div class="st-v">'+maxA+'<span class="st-u"> m</span></div></div><div class="st"><div class="st-l">Alt. mín</div><div class="st-v">'+minA+'<span class="st-u"> m</span></div></div><div class="st"><div class="st-l">Ascenso</div><div class="st-v">'+asc+'<span class="st-u"> m</span></div></div><div class="st"><div class="st-l">Descenso</div><div class="st-v">'+desc+'<span class="st-u"> m</span></div></div>'+gaugeTile()+'</div><div class="cw"><canvas id="cv" height="220"></canvas></div>'+structLegend()+speedToggle()+sH+'<div class="action-grid"><button class="ab csv" onclick="dlCSV()">📥 Exportar CSV</button><button class="ab imp" onclick="importCSV()">📂 Importar CSV</button><button class="ab med" onclick="dlImgMedia()">🖼️ PNG media</button><button class="ab high" onclick="dlImgHigh()">🖼️ PNG alta resolución</button>'+(lineMode?'<button class="ab" onclick="reverseLine()">⇄ Invertir sentido</button>':'')+'</div>';drawChart()}
 var showSpeed=false;
 function hasSpeed(){for(var i=0;i<pData.length;i++)if(pData[i].v>0)return true;return false}
-function speedToggle(){return hasSpeed()?'<label class="vtog"><input type="checkbox" '+(showSpeed?'checked ':'')+'onchange="showSpeed=this.checked;drawChart()" /><i></i>Velocidad máxima (OpenStreetMap, orientativa)</label>':''}
+function speedToggle(){return hasSpeed()?'<label class="vtog"><input type="checkbox" '+(showSpeed?'checked ':'')+'onchange="showSpeed=this.checked;drawChart()" /><i></i>Vmax orientativa</label>':''}
 function structLegend(){var t=false,b=false;for(var i=0;i<pData.length;i++){if(pData[i].s==='t')t=true;else if(pData[i].s==='b')b=true}if(!t&&!b)return '';return '<div class="legend"><span><i style="background:#374151"></i>Vía</span>'+(t?'<span><i style="background:#d97706"></i>Túnel</span>':'')+(b?'<span><i style="background:#0284c7"></i>Viaducto / puente</span>':'')+'</div>'}
 function renStn(idx,val){stations[idx].name=val;if(stations[idx].idx!=null&&pts[stations[idx].idx])pts[stations[idx].idx].name=val;if(stations[idx].idx!=null&&mkrs[stations[idx].idx]){var m=mkrs[stations[idx].idx];m.unbindTooltip();if(val){m.bindTooltip(val,{permanent:true,direction:'top',offset:[0,-8],className:'stn-tip'})}else if(stations[idx].idx%5===0){m.bindTooltip(''+(stations[idx].idx+1),{permanent:true,direction:'top',offset:[0,-8]})}}drawChart()}
 function applyScale(){var v;v=document.getElementById('xMin').value;customXMin=v?parseFloat(v):null;v=document.getElementById('xMax').value;customXMax=v?parseFloat(v):null;v=document.getElementById('yMin').value;customYMin=v?parseFloat(v):null;v=document.getElementById('yMax').value;customYMax=v?parseFloat(v):null;drawChart()}
 function buildSmoothLinePath(ctx,pts2){if(!pts2||!pts2.length)return;if(pts2.length===1){ctx.moveTo(pts2[0].x,pts2[0].y);return}ctx.moveTo(pts2[0].x,pts2[0].y);for(var i=0;i<pts2.length-1;i++){var p0=i>0?pts2[i-1]:pts2[i],p1=pts2[i],p2=pts2[i+1],p3=i!==pts2.length-2?pts2[i+2]:p2,cp1x=p1.x+(p2.x-p0.x)/6,cp1y=p1.y+(p2.y-p0.y)/6,cp2x=p2.x-(p3.x-p1.x)/6,cp2y=p2.y-(p3.y-p1.y)/6;ctx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,p2.x,p2.y)}}
 function buildSmoothAreaPath(ctx,pts2,baseY){if(!pts2||!pts2.length)return;ctx.moveTo(pts2[0].x,baseY);ctx.lineTo(pts2[0].x,pts2[0].y);if(pts2.length===1){ctx.lineTo(pts2[0].x,baseY);ctx.closePath();return}for(var i=0;i<pts2.length-1;i++){var p0=i>0?pts2[i-1]:pts2[i],p1=pts2[i],p2=pts2[i+1],p3=i!==pts2.length-2?pts2[i+2]:p2,cp1x=p1.x+(p2.x-p0.x)/6,cp1y=p1.y+(p2.y-p0.y)/6,cp2x=p2.x-(p3.x-p1.x)/6,cp2y=p2.y-(p3.y-p1.y)/6;ctx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,p2.x,p2.y)}ctx.lineTo(pts2[pts2.length-1].x,baseY);ctx.closePath()}
-function drawChart(){var cv=document.getElementById('cv');if(!cv||!pData.length)return;var ctx=cv.getContext('2d');var gr=ctx.createLinearGradient(0,0,0,220);gr.addColorStop(0,'rgba(55,65,81,.35)');gr.addColorStop(.5,'rgba(55,65,81,.1)');gr.addColorStop(1,'rgba(55,65,81,.01)');if(chart)chart.destroy();var lb=[],vl=[];for(var i=0;i<pData.length;i++){lb.push(pData[i].distKm);vl.push(pData[i].alt)}var spd=showSpeed&&hasSpeed(),vv=[];if(spd){for(var i2=0;i2<pData.length;i2++){var vx=pData[i2].v||(i2===pData.length-1&&i2>0?pData[i2-1].v:0);vv.push(vx>0?vx:null)}}var named=stations.filter(function(s){return s.name});chart=new Chart(ctx,{type:'line',data:{labels:lb,datasets:[{data:vl,fill:true,backgroundColor:gr,borderColor:'#374151',borderWidth:2,pointRadius:0,pointHitRadius:6,tension:.45,cubicInterpolationMode:'monotone',borderJoinStyle:'round',borderCapStyle:'round',segment:{borderColor:function(c){var p=pData[c.p0DataIndex];return p&&p.s?s2color(p.s):undefined},borderWidth:function(c){var p=pData[c.p0DataIndex];return p&&p.s?4:undefined}}}].concat(spd?[{data:vv,yAxisID:'y2',stepped:'after',fill:false,borderColor:'#16a34a',borderWidth:1.5,borderDash:[5,3],pointRadius:0,pointHitRadius:4,spanGaps:false}]:[])},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{filter:function(it){return it.raw!=null},callbacks:{title:function(it){var km=parseFloat(it[0].label),near=null;for(var s=0;s<stations.length;s++){if(Math.abs(stations[s].distKm-km)<1.5&&stations[s].name){near=stations[s];break}}return 'Km '+km.toFixed(3)+(near?' · '+near.name:'')},label:function(it){return it.datasetIndex===1?'Vmáx '+it.parsed.y+' km/h (OSM)':it.parsed.y+' m.s.n.m.'}},backgroundColor:'#fff',titleColor:'#1a365d',bodyColor:'#4a5568',borderColor:'#e8ecf0',borderWidth:1,cornerRadius:8,padding:10,titleFont:{weight:'700'}}},scales:{x:{type:'linear',min:customXMin!=null?customXMin:undefined,max:customXMax!=null?customXMax:undefined,title:{display:true,text:'Distancia (km)',color:'#8896a7',font:{size:10,family:'Inter'}},ticks:{color:'#8896a7',font:{size:9},maxTicksLimit:10,callback:function(val){for(var s=0;s<named.length;s++){if(Math.abs(named[s].distKm-val)<1.5)return named[s].name}return Math.round(val*1000)/1000}},grid:{color:'#f0f2f5'},afterBuildTicks:function(axis){if(!named.length)return;var ticks=[{value:0}];for(var s=0;s<named.length;s++)ticks.push({value:named[s].distKm});ticks.push({value:pData[pData.length-1].distKm});axis.ticks=ticks}},y:{min:customYMin!=null?customYMin:undefined,max:customYMax!=null?customYMax:undefined,title:{display:true,text:'Altitud (m.s.n.m.)',color:'#8896a7',font:{size:10,family:'Inter'}},ticks:{color:'#8896a7',font:{size:9}},grid:{color:'#f0f2f5'}},y2:{display:spd,position:'right',min:0,title:{display:true,text:'Vmáx (km/h)',color:'#16a34a',font:{size:10,family:'Inter'}},ticks:{color:'#16a34a',font:{size:9}},grid:{drawOnChartArea:false}}},interaction:{intersect:false,mode:'index'}}})}
+function drawChart(){var cv=document.getElementById('cv');if(!cv||!pData.length)return;var ctx=cv.getContext('2d');var gr=ctx.createLinearGradient(0,0,0,220);gr.addColorStop(0,'rgba(55,65,81,.35)');gr.addColorStop(.5,'rgba(55,65,81,.1)');gr.addColorStop(1,'rgba(55,65,81,.01)');if(chart)chart.destroy();var lb=[],vl=[];for(var i=0;i<pData.length;i++){lb.push(pData[i].distKm);vl.push(pData[i].alt)}var spd=showSpeed&&hasSpeed(),vv=[];if(spd){for(var i2=0;i2<pData.length;i2++){var vx=pData[i2].v||(i2===pData.length-1&&i2>0?pData[i2-1].v:0);vv.push(vx>0?vx:null)}}var named=stations.filter(function(s){return s.name});chart=new Chart(ctx,{type:'line',data:{labels:lb,datasets:[{data:vl,fill:true,backgroundColor:gr,borderColor:'#374151',borderWidth:2,pointRadius:0,pointHitRadius:6,tension:.45,cubicInterpolationMode:'monotone',borderJoinStyle:'round',borderCapStyle:'round',segment:{borderColor:function(c){var p=pData[c.p0DataIndex];return p&&p.s?s2color(p.s):undefined},borderWidth:function(c){var p=pData[c.p0DataIndex];return p&&p.s?4:undefined}}}].concat(spd?[{data:vv,yAxisID:'y2',stepped:'after',fill:false,borderColor:'#16a34a',borderWidth:1.5,borderDash:[5,3],pointRadius:0,pointHitRadius:4,spanGaps:false}]:[])},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{filter:function(it){return it.raw!=null},callbacks:{title:function(it){var km=parseFloat(it[0].label),near=null;for(var s=0;s<stations.length;s++){if(Math.abs(stations[s].distKm-km)<1.5&&stations[s].name){near=stations[s];break}}return 'Km '+km.toFixed(3)+(near?' · '+near.name:'')},label:function(it){return it.datasetIndex===1?'Vmax orientativa '+it.parsed.y+' km/h':it.parsed.y+' m.s.n.m.'}},backgroundColor:'#fff',titleColor:'#1a365d',bodyColor:'#4a5568',borderColor:'#e8ecf0',borderWidth:1,cornerRadius:8,padding:10,titleFont:{weight:'700'}}},scales:{x:{type:'linear',min:customXMin!=null?customXMin:undefined,max:customXMax!=null?customXMax:undefined,title:{display:true,text:'Distancia (km)',color:'#8896a7',font:{size:10,family:'Inter'}},ticks:{color:'#8896a7',font:{size:9},maxTicksLimit:10,callback:function(val){for(var s=0;s<named.length;s++){if(Math.abs(named[s].distKm-val)<1.5)return named[s].name}return Math.round(val*1000)/1000}},grid:{color:'#f0f2f5'},afterBuildTicks:function(axis){if(!named.length)return;var ticks=[{value:0}];for(var s=0;s<named.length;s++)ticks.push({value:named[s].distKm});ticks.push({value:pData[pData.length-1].distKm});axis.ticks=ticks}},y:{min:customYMin!=null?customYMin:undefined,max:customYMax!=null?customYMax:undefined,title:{display:true,text:'Altitud (m.s.n.m.)',color:'#8896a7',font:{size:10,family:'Inter'}},ticks:{color:'#8896a7',font:{size:9}},grid:{color:'#f0f2f5'}},y2:{display:spd,position:'right',min:0,title:{display:true,text:'Vmax orientativa (km/h)',color:'#16a34a',font:{size:10,family:'Inter'}},ticks:{color:'#16a34a',font:{size:9}},grid:{drawOnChartArea:false}}},interaction:{intersect:false,mode:'index'}}})}
 function dlImgMedia(){if(!pData.length)return;renderProfilePNG({W:1920,H:1080,suffix:'media'})}
 function dlImgHigh(){if(!pData.length)return;renderProfilePNG({W:3840,H:2160,suffix:'alta'})}
 function renderProfilePNG(q){var W=q.W,H=q.H,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d',{alpha:false});x.fillStyle='#fff';x.fillRect(0,0,W,H);drawProfileCanvas(x,W,H,Math.round(W*.05),q.suffix)}
-function drawProfileCanvas(x,W,H,pad,suffix){var titleX=pad,titleY=Math.round(H*.07),subY=Math.round(H*.105);x.fillStyle='#374151';x.font='700 '+Math.round(W*.0085)+'px Inter, sans-serif';x.textAlign='left';x.fillText('Perfiles de vías ferroviarias'+(curTitle?' — '+curTitle:''),titleX,titleY);var dist=pData[pData.length-1].distKm,maxA=Math.max.apply(null,pData.map(function(p){return p.alt})),minA=Math.min.apply(null,pData.map(function(p){return p.alt}));x.fillStyle='#8896a7';x.font='500 '+Math.round(W*.0042)+'px Inter, sans-serif';x.fillText(dist.toFixed(3)+' km · Alt. máx: '+maxA+' m · Alt. mín: '+minA+' m · Desnivel: '+(maxA-minA)+' m',titleX,subY);var cL=pad+Math.round(W*.03),cR=W-pad,cT=Math.round(H*.17),cB=H-Math.round(H*.12),cW=cR-cL,cH=cB-cT,yMin=customYMin!=null?customYMin:(Math.floor(minA/50)*50-25),yMax=customYMax!=null?customYMax:(Math.ceil(maxA/50)*50+25),yRange=(yMax-yMin)||1;x.strokeStyle='#edf0f4';x.lineWidth=Math.max(1,Math.round(W*.0008));var yStep=Math.max(50,Math.round(yRange/8/50)*50);for(var y=Math.ceil(yMin/yStep)*yStep;y<=yMax;y+=yStep){var py=cB-(y-yMin)/yRange*cH;x.beginPath();x.moveTo(cL,py);x.lineTo(cR,py);x.stroke();x.fillStyle='#8896a7';x.font='500 '+Math.round(W*.0036)+'px Inter, sans-serif';x.textAlign='right';x.fillText(y+' m',cL-Math.round(W*.004),py+Math.round(H*.002))}var named=stations.filter(function(s){return s.name}),xMin=customXMin!=null?customXMin:0,xMax=customXMax!=null?customXMax:dist,xRange=(xMax-xMin)||1;x.textAlign='center';var lastAx=-1e9;for(var ns=0;ns<named.length;ns++){if(named[ns].distKm<xMin||named[ns].distKm>xMax)continue;var px=cL+(named[ns].distKm-xMin)/xRange*cW;if(px-lastAx<W*.008)continue;lastAx=px;x.fillStyle='#8896a7';x.font='500 '+Math.round(W*.0032)+'px Inter, sans-serif';x.save();x.translate(px,cB+Math.round(H*.02));x.rotate(-Math.PI/6);x.textAlign='right';x.fillText(named[ns].name,0,0);x.restore()}var plotPts=[];for(var i=0;i<pData.length;i++){if(pData[i].distKm<xMin||pData[i].distKm>xMax)continue;plotPts.push({x:cL+(pData[i].distKm-xMin)/xRange*cW,y:cB-(pData[i].alt-yMin)/yRange*cH})}if(!plotPts.length)plotPts=[{x:cL,y:cB-(minA-yMin)/yRange*cH}];x.beginPath();buildSmoothAreaPath(x,plotPts,cB);var grd=x.createLinearGradient(0,cT,0,cB);grd.addColorStop(0,'rgba(55,65,81,.28)');grd.addColorStop(1,'rgba(55,65,81,.02)');x.fillStyle=grd;x.fill();x.beginPath();buildSmoothLinePath(x,plotPts);x.strokeStyle='#374151';x.lineWidth=Math.max(2,Math.round(W*.0012));x.lineJoin='round';x.lineCap='round';x.stroke();x.lineWidth=Math.max(4,Math.round(W*.0024));for(var si=0;si<pData.length-1;si++){var sp=pData[si],sq=pData[si+1];if(!sp.s||sp.distKm<xMin||sq.distKm>xMax)continue;x.strokeStyle=s2color(sp.s);x.beginPath();x.moveTo(cL+(sp.distKm-xMin)/xRange*cW,cB-(sp.alt-yMin)/yRange*cH);x.lineTo(cL+(sq.distKm-xMin)/xRange*cW,cB-(sq.alt-yMin)/yRange*cH);x.stroke()}if(showSpeed&&hasSpeed()){var vMx=0;for(var vi=0;vi<pData.length;vi++)if(pData[vi].v>vMx)vMx=pData[vi].v;var vTop=Math.ceil(vMx/40)*40+40,vStep=vTop>200?80:40,vOn=false;x.strokeStyle='#16a34a';x.lineWidth=Math.max(2,Math.round(W*.001));x.setLineDash([Math.round(W*.004),Math.round(W*.0025)]);x.beginPath();for(var vj=0;vj<pData.length-1;vj++){var va=pData[vj],vb=pData[vj+1];if(!va.v||va.distKm<xMin||vb.distKm>xMax){vOn=false;continue}var vxa=cL+(va.distKm-xMin)/xRange*cW,vxb=cL+(vb.distKm-xMin)/xRange*cW,vy=cB-va.v/vTop*cH;if(!vOn){x.moveTo(vxa,vy);vOn=true}else x.lineTo(vxa,vy);x.lineTo(vxb,vy)}x.stroke();x.setLineDash([]);x.fillStyle='#16a34a';x.font='500 '+Math.round(W*.0036)+'px Inter, sans-serif';x.textAlign='left';for(var vt=0;vt<=vTop;vt+=vStep)x.fillText(vt+' km/h',cR+Math.round(W*.004),cB-vt/vTop*cH+Math.round(H*.002));x.save();x.translate(W-Math.round(W*.012),cT+cH/2);x.rotate(Math.PI/2);x.textAlign='center';x.font='500 '+Math.round(W*.003)+'px Inter, sans-serif';x.fillText('Velocidad máxima (km/h) · OpenStreetMap, orientativa',0,0);x.restore()}var lastTop=[];for(var s=0;s<named.length;s++){var st=named[s];if(st.distKm<xMin||st.distKm>xMax)continue;var px3=cL+(st.distKm-xMin)/xRange*cW,py3=cB-(st.alt-yMin)/yRange*cH;x.beginPath();x.arc(px3,py3,Math.max(4,Math.round(W*.0017)),0,Math.PI*2);x.fillStyle='#374151';x.fill();x.strokeStyle='#fff';x.lineWidth=Math.max(2,Math.round(W*.001));x.stroke();x.font='600 '+Math.round(W*.0033)+'px Inter, sans-serif';var lbl=st.name+' ('+st.alt+'m)',lx=px3,ly=py3-Math.round(H*.015),fh=Math.round(W*.0033)*1.5,ca=Math.cos(Math.PI/5),sa=Math.sin(Math.PI/5);if(lastTop.some(function(q){var dx=lx-q.x,dy=ly-q.y,al=dx*ca-dy*sa,pp=dx*sa+dy*ca;return al>-fh&&al<q.w+fh&&Math.abs(pp)<fh}))continue;lastTop.push({x:lx,y:ly,w:x.measureText(lbl).width});x.save();x.translate(px3,py3-Math.round(H*.015));x.rotate(-Math.PI/5);x.fillStyle='#2d3748';x.textAlign='left';x.fillText(lbl,0,0);x.restore()}x.fillStyle='#8896a7';x.font='500 '+Math.round(W*.003)+'px Inter, sans-serif';x.textAlign='center';x.fillText('Distancia (km)',cL+cW/2,cB+Math.round(H*.06));x.save();x.translate(Math.round(W*.018),cT+cH/2);x.rotate(-Math.PI/2);x.fillText('Altitud (m.s.n.m.)',0,0);x.restore();x.fillStyle='#8896a7';x.font='500 '+Math.round(W*.0025)+'px Inter, sans-serif';x.fillText('Fuente: OpenStreetMap · Copernicus DEM GLO-90'+(showSpeed&&hasSpeed()?' · Velocidad máxima: OpenStreetMap (orientativa)':''),W/2,H-Math.round(H*.018));var link=document.createElement('a');link.download='perfil_via_ferroviaria_'+suffix+'.png';link.href=x.canvas.toDataURL('image/png');document.body.appendChild(link);link.click();document.body.removeChild(link)}
+function drawProfileCanvas(x,W,H,pad,suffix){var titleX=pad,titleY=Math.round(H*.07),subY=Math.round(H*.105);x.fillStyle='#374151';x.font='700 '+Math.round(W*.0085)+'px Inter, sans-serif';x.textAlign='left';x.fillText('Perfiles de vías ferroviarias'+(curTitle?' — '+curTitle:''),titleX,titleY);var dist=pData[pData.length-1].distKm,maxA=Math.max.apply(null,pData.map(function(p){return p.alt})),minA=Math.min.apply(null,pData.map(function(p){return p.alt}));x.fillStyle='#8896a7';x.font='500 '+Math.round(W*.0042)+'px Inter, sans-serif';x.fillText(dist.toFixed(3)+' km · Alt. máx: '+maxA+' m · Alt. mín: '+minA+' m · Desnivel: '+(maxA-minA)+' m',titleX,subY);var cL=pad+Math.round(W*.03),cR=W-pad,cT=Math.round(H*.17),cB=H-Math.round(H*.12),cW=cR-cL,cH=cB-cT,yMin=customYMin!=null?customYMin:(Math.floor(minA/50)*50-25),yMax=customYMax!=null?customYMax:(Math.ceil(maxA/50)*50+25),yRange=(yMax-yMin)||1;x.strokeStyle='#edf0f4';x.lineWidth=Math.max(1,Math.round(W*.0008));var yStep=Math.max(50,Math.round(yRange/8/50)*50);for(var y=Math.ceil(yMin/yStep)*yStep;y<=yMax;y+=yStep){var py=cB-(y-yMin)/yRange*cH;x.beginPath();x.moveTo(cL,py);x.lineTo(cR,py);x.stroke();x.fillStyle='#8896a7';x.font='500 '+Math.round(W*.0036)+'px Inter, sans-serif';x.textAlign='right';x.fillText(y+' m',cL-Math.round(W*.004),py+Math.round(H*.002))}var named=stations.filter(function(s){return s.name}),xMin=customXMin!=null?customXMin:0,xMax=customXMax!=null?customXMax:dist,xRange=(xMax-xMin)||1;x.textAlign='center';var lastAx=-1e9;for(var ns=0;ns<named.length;ns++){if(named[ns].distKm<xMin||named[ns].distKm>xMax)continue;var px=cL+(named[ns].distKm-xMin)/xRange*cW;if(px-lastAx<W*.008)continue;lastAx=px;x.fillStyle='#8896a7';x.font='500 '+Math.round(W*.0032)+'px Inter, sans-serif';x.save();x.translate(px,cB+Math.round(H*.02));x.rotate(-Math.PI/6);x.textAlign='right';x.fillText(named[ns].name,0,0);x.restore()}var plotPts=[];for(var i=0;i<pData.length;i++){if(pData[i].distKm<xMin||pData[i].distKm>xMax)continue;plotPts.push({x:cL+(pData[i].distKm-xMin)/xRange*cW,y:cB-(pData[i].alt-yMin)/yRange*cH})}if(!plotPts.length)plotPts=[{x:cL,y:cB-(minA-yMin)/yRange*cH}];x.beginPath();buildSmoothAreaPath(x,plotPts,cB);var grd=x.createLinearGradient(0,cT,0,cB);grd.addColorStop(0,'rgba(55,65,81,.28)');grd.addColorStop(1,'rgba(55,65,81,.02)');x.fillStyle=grd;x.fill();x.beginPath();buildSmoothLinePath(x,plotPts);x.strokeStyle='#374151';x.lineWidth=Math.max(2,Math.round(W*.0012));x.lineJoin='round';x.lineCap='round';x.stroke();x.lineWidth=Math.max(4,Math.round(W*.0024));for(var si=0;si<pData.length-1;si++){var sp=pData[si],sq=pData[si+1];if(!sp.s||sp.distKm<xMin||sq.distKm>xMax)continue;x.strokeStyle=s2color(sp.s);x.beginPath();x.moveTo(cL+(sp.distKm-xMin)/xRange*cW,cB-(sp.alt-yMin)/yRange*cH);x.lineTo(cL+(sq.distKm-xMin)/xRange*cW,cB-(sq.alt-yMin)/yRange*cH);x.stroke()}if(showSpeed&&hasSpeed()){var vMx=0;for(var vi=0;vi<pData.length;vi++)if(pData[vi].v>vMx)vMx=pData[vi].v;var vTop=Math.ceil(vMx/40)*40+40,vStep=vTop>200?80:40,vOn=false;x.strokeStyle='#16a34a';x.lineWidth=Math.max(2,Math.round(W*.001));x.setLineDash([Math.round(W*.004),Math.round(W*.0025)]);x.beginPath();for(var vj=0;vj<pData.length-1;vj++){var va=pData[vj],vb=pData[vj+1];if(!va.v||va.distKm<xMin||vb.distKm>xMax){vOn=false;continue}var vxa=cL+(va.distKm-xMin)/xRange*cW,vxb=cL+(vb.distKm-xMin)/xRange*cW,vy=cB-va.v/vTop*cH;if(!vOn){x.moveTo(vxa,vy);vOn=true}else x.lineTo(vxa,vy);x.lineTo(vxb,vy)}x.stroke();x.setLineDash([]);x.fillStyle='#16a34a';x.font='500 '+Math.round(W*.0036)+'px Inter, sans-serif';x.textAlign='left';for(var vt=0;vt<=vTop;vt+=vStep)x.fillText(vt+' km/h',cR+Math.round(W*.004),cB-vt/vTop*cH+Math.round(H*.002));x.save();x.translate(W-Math.round(W*.012),cT+cH/2);x.rotate(Math.PI/2);x.textAlign='center';x.font='500 '+Math.round(W*.003)+'px Inter, sans-serif';x.fillText('Vmax orientativa (km/h)',0,0);x.restore()}var lastTop=[];for(var s=0;s<named.length;s++){var st=named[s];if(st.distKm<xMin||st.distKm>xMax)continue;var px3=cL+(st.distKm-xMin)/xRange*cW,py3=cB-(st.alt-yMin)/yRange*cH;x.beginPath();x.arc(px3,py3,Math.max(4,Math.round(W*.0017)),0,Math.PI*2);x.fillStyle='#374151';x.fill();x.strokeStyle='#fff';x.lineWidth=Math.max(2,Math.round(W*.001));x.stroke();x.font='600 '+Math.round(W*.0033)+'px Inter, sans-serif';var lbl=st.name+' ('+st.alt+'m)',lx=px3,ly=py3-Math.round(H*.015),fh=Math.round(W*.0033)*1.5,ca=Math.cos(Math.PI/5),sa=Math.sin(Math.PI/5);if(lastTop.some(function(q){var dx=lx-q.x,dy=ly-q.y,al=dx*ca-dy*sa,pp=dx*sa+dy*ca;return al>-fh&&al<q.w+fh&&Math.abs(pp)<fh}))continue;lastTop.push({x:lx,y:ly,w:x.measureText(lbl).width});x.save();x.translate(px3,py3-Math.round(H*.015));x.rotate(-Math.PI/5);x.fillStyle='#2d3748';x.textAlign='left';x.fillText(lbl,0,0);x.restore()}x.fillStyle='#8896a7';x.font='500 '+Math.round(W*.003)+'px Inter, sans-serif';x.textAlign='center';x.fillText('Distancia (km)',cL+cW/2,cB+Math.round(H*.06));x.save();x.translate(Math.round(W*.018),cT+cH/2);x.rotate(-Math.PI/2);x.fillText('Altitud (m.s.n.m.)',0,0);x.restore();x.fillStyle='#8896a7';x.font='500 '+Math.round(W*.0025)+'px Inter, sans-serif';x.fillText('Fuente: OpenStreetMap · Copernicus DEM GLO-90'+(showSpeed&&hasSpeed()?' · Vmax orientativa (OpenStreetMap)':''),W/2,H-Math.round(H*.018));var link=document.createElement('a');link.download='perfil_via_ferroviaria_'+suffix+'.png';link.href=x.canvas.toDataURL('image/png');document.body.appendChild(link);link.click();document.body.removeChild(link)}
 function formatDateStamp(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+''+p(d.getMonth()+1)+''+p(d.getDate())+'_'+p(d.getHours())+''+p(d.getMinutes())}
-function dlCSV(){if(!pData.length)return;var bom='﻿',csv=bom;csv+='# Perfil de vía ferroviaria\n';csv+='# Fecha: '+new Date().toLocaleString('es-ES')+'\n';csv+='# Distancia total: '+pData[pData.length-1].distKm.toFixed(3)+' km\n';csv+='# Si importas varios CSV simplificados a la vez, se encadenan automáticamente por orden de selección.\n';csv+='#\n';var spd=showSpeed&&hasSpeed();if(spd)csv+='# vmax_kmh: velocidad máxima de OpenStreetMap, orientativa\n';csv+='km;latitud;longitud;altitud_m;estacion;estructura'+(spd?';vmax_kmh':'')+'\n';for(var i=0;i<pData.length;i++){var p=pData[i],stationName='';for(var s=0;s<stations.length;s++){if(Math.abs(stations[s].distKm-p.distKm)<.08&&stations[s].name){stationName=stations[s].name;break}}csv+=p.distKm.toFixed(3)+';'+p.lat.toFixed(6)+';'+p.lon.toFixed(6)+';'+p.alt+';"'+String(stationName).replace(/"/g,'""')+'";'+(p.s==='t'?'tunel':(p.s==='b'?'viaducto':''))+(spd?';'+(p.v||''):'')+'\n'}var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='perfil_via_ferroviaria_'+formatDateStamp()+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url)}
+function dlCSV(){if(!pData.length)return;var bom='﻿',csv=bom;csv+='# Perfil de vía ferroviaria\n';csv+='# Fecha: '+new Date().toLocaleString('es-ES')+'\n';csv+='# Distancia total: '+pData[pData.length-1].distKm.toFixed(3)+' km\n';csv+='# Si importas varios CSV simplificados a la vez, se encadenan automáticamente por orden de selección.\n';csv+='#\n';var spd=showSpeed&&hasSpeed();if(spd)csv+='# vmax_kmh: velocidad máxima de OpenStreetMap, orientativa\n';var anc=hasGauge();if(anc)csv+='# ancho_mm: ancho de vía de OpenStreetMap (1668 ibérico, 1435 UIC, 1000 métrico, 1668+1435 tercer carril)\n';csv+='km;latitud;longitud;altitud_m;estacion;estructura'+(spd?';vmax_kmh':'')+(anc?';ancho_mm':'')+'\n';for(var i=0;i<pData.length;i++){var p=pData[i],stationName='';for(var s=0;s<stations.length;s++){if(Math.abs(stations[s].distKm-p.distKm)<.08&&stations[s].name){stationName=stations[s].name;break}}csv+=p.distKm.toFixed(3)+';'+p.lat.toFixed(6)+';'+p.lon.toFixed(6)+';'+p.alt+';"'+String(stationName).replace(/"/g,'""')+'";'+(p.s==='t'?'tunel':(p.s==='b'?'viaducto':''))+(spd?';'+(p.v||''):'')+(anc?';'+(GAUGE_MM[p.a]||''):'')+'\n'}var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='perfil_via_ferroviaria_'+formatDateStamp()+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url)}
 function parseNum(v){if(v==null)return null;var n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n}
 function splitCSVLine(line,sep){var cols=[],cur='',inQuote=false;for(var i=0;i<line.length;i++){var ch=line.charAt(i);if(ch==='"'){if(inQuote&&line.charAt(i+1)==='"'){cur+='"';i++}else inQuote=!inQuote;continue}if(ch===sep&&!inQuote){cols.push(cur);cur='';continue}cur+=ch}cols.push(cur);return cols}
 function importCSV(){var inp=document.createElement('input');inp.type='file';inp.accept='.csv,.txt';inp.multiple=true;inp.onchange=async function(){if(!inp.files||!inp.files.length)return;cancelCurrentJob('Importar CSV');var files=Array.from(inp.files);var payload=await Promise.all(files.map(async function(f){return {name:f.name,text:(await f.text()).replace(/^﻿/,'')}}));var profileFiles=[],pointFiles=[];for(var i=0;i<payload.length;i++){var txt=payload[i].text;if((/km_global/i.test(txt)&&/altitud_m/i.test(txt))||(/(^|\n)km;latitud;longitud;altitud_m/i.test(txt))){profileFiles.push(payload[i])}else pointFiles.push(payload[i])}clearAll();if(profileFiles.length){importProfileCSVs(profileFiles);return}if(pointFiles.length){importPointCSVs(pointFiles);return}alert('No se encontró un formato CSV reconocible.')};inp.click()}
-function importProfileCSVs(files){var rows=[],stMap={},cumulativeOffset=0;for(var f=0;f<files.length;f++){var file=files[f],lines=file.text.split(/\r?\n/),header=null,sep=';',thisFileMaxKm=0,hasGlobal=false,detectedSimple=false;for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(!line||line.charAt(0)==='#')continue;if(!header){sep=line.indexOf(';')>=0?';':',';header=splitCSVLine(line,sep).map(function(v){return String(v).trim().toLowerCase()});hasGlobal=header.indexOf('km_global')>=0;detectedSimple=header.length>=4&&header[0]==='km'&&header[1]==='latitud'&&header[2]==='longitud';continue}var cols=splitCSVLine(line,sep);if(cols.length<2)continue;var lat=null,lon=null,alt=null,distKm=null,est='';if(hasGlobal){var idxKmGlobal=header.indexOf('km_global'),idxLat=header.indexOf('latitud'),idxLon=header.indexOf('longitud'),idxAlt=header.indexOf('altitud_m'),idxEst=header.indexOf('estacion');distKm=parseNum(cols[idxKmGlobal]);lat=parseNum(cols[idxLat]);lon=parseNum(cols[idxLon]);alt=parseNum(cols[idxAlt]);est=idxEst>=0?String(cols[idxEst]||'').trim():''}else if(detectedSimple){distKm=parseNum(cols[0]);lat=parseNum(cols[1]);lon=parseNum(cols[2]);alt=parseNum(cols[3]);est=cols.length>=5?String(cols[4]||'').trim().replace(/^"|"$/g,''):'';var sx=cols.length>=6?String(cols[5]||'').trim():'';var sCode=sx==='tunel'?'t':(sx==='viaducto'?'b':'');var vCol=header.indexOf('vmax_kmh'),vImp=vCol>=0?(parseNum(cols[vCol])||0):0;if(distKm!=null)distKm+=cumulativeOffset}else{continue}if(distKm==null||lat==null||lon==null||alt==null)continue;rows.push({distKm:distKm,lat:lat,lon:lon,alt:Math.round(alt),estacion:est,s:(typeof sCode!=='undefined'?sCode:''),v:(typeof vImp!=='undefined'?vImp:0)});if(est){var sk=distKm.toFixed(3);stMap[sk]={idx:null,name:est,distKm:distKm,alt:Math.round(alt),lat:lat,lon:lon}}if(distKm>thisFileMaxKm)thisFileMaxKm=distKm}if(detectedSimple&&!hasGlobal)cumulativeOffset=thisFileMaxKm}
-if(!rows.length){alert('No se encontraron filas válidas en los CSV de perfil.');return}rows.sort(function(a,b){return a.distKm-b.distKm});var merged=[];for(var r=0;r<rows.length;r++){if(!merged.length||Math.abs(merged[merged.length-1].distKm-rows[r].distKm)>.0005)merged.push(rows[r])}pData=merged.map(function(r){return {distKm:r.distKm,alt:r.alt,lat:r.lat,lon:r.lon,s:r.s||'',v:r.v||0}});if(hasSpeed())showSpeed=true;stations=Object.keys(stMap).map(function(k){return stMap[k]}).sort(function(a,b){return a.distKm-b.distKm});mkrs=[];pts=[];for(var s=0;s<stations.length;s++){var st=stations[s],m=L.circleMarker([st.lat,st.lon],{radius:5,color:'#374151',fillColor:'#374151',fillOpacity:1,weight:2}).addTo(map);m.bindTooltip(st.name,{permanent:true,direction:'top',offset:[0,-8],className:'stn-tip'});mkrs.push(m);pts.push({lat:st.lat,lon:st.lon,name:st.name});stations[s].idx=s}if(pline){map.removeLayer(pline);pline=null}var step=Math.max(1,Math.floor(pData.length/1200)),linePts=[];for(var i2=0;i2<pData.length;i2+=step)linePts.push([pData[i2].lat,pData[i2].lon]);if(pData.length&&(linePts.length===0||linePts[linePts.length-1][0]!==pData[pData.length-1].lat||linePts[linePts.length-1][1]!==pData[pData.length-1].lon))linePts.push([pData[pData.length-1].lat,pData[pData.length-1].lon]);if(linePts.length>=2)pline=L.polyline(linePts,{color:'#374151',weight:3,opacity:.7,dashArray:'8,6'}).addTo(map);updUI();renderProfile();var bounds=L.latLngBounds(pData.map(function(p){return[p.lat,p.lon]}));if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30]});setLineNote('Perfil importado correctamente. Si venían varios CSV simplificados, se han encadenado automáticamente por orden de selección.')}
+function importProfileCSVs(files){var rows=[],stMap={},cumulativeOffset=0;for(var f=0;f<files.length;f++){var file=files[f],lines=file.text.split(/\r?\n/),header=null,sep=';',thisFileMaxKm=0,hasGlobal=false,detectedSimple=false;for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(!line||line.charAt(0)==='#')continue;if(!header){sep=line.indexOf(';')>=0?';':',';header=splitCSVLine(line,sep).map(function(v){return String(v).trim().toLowerCase()});hasGlobal=header.indexOf('km_global')>=0;detectedSimple=header.length>=4&&header[0]==='km'&&header[1]==='latitud'&&header[2]==='longitud';continue}var cols=splitCSVLine(line,sep);if(cols.length<2)continue;var lat=null,lon=null,alt=null,distKm=null,est='';if(hasGlobal){var idxKmGlobal=header.indexOf('km_global'),idxLat=header.indexOf('latitud'),idxLon=header.indexOf('longitud'),idxAlt=header.indexOf('altitud_m'),idxEst=header.indexOf('estacion');distKm=parseNum(cols[idxKmGlobal]);lat=parseNum(cols[idxLat]);lon=parseNum(cols[idxLon]);alt=parseNum(cols[idxAlt]);est=idxEst>=0?String(cols[idxEst]||'').trim():''}else if(detectedSimple){distKm=parseNum(cols[0]);lat=parseNum(cols[1]);lon=parseNum(cols[2]);alt=parseNum(cols[3]);est=cols.length>=5?String(cols[4]||'').trim().replace(/^"|"$/g,''):'';var sx=cols.length>=6?String(cols[5]||'').trim():'';var sCode=sx==='tunel'?'t':(sx==='viaducto'?'b':'');var vCol=header.indexOf('vmax_kmh'),vImp=vCol>=0?(parseNum(cols[vCol])||0):0;var aCol=header.indexOf('ancho_mm'),aImp=aCol>=0?({'1668':'I','1435':'U','1000':'M','1668+1435':'X'}[String(cols[aCol]||'').trim()]||''):'';if(distKm!=null)distKm+=cumulativeOffset}else{continue}if(distKm==null||lat==null||lon==null||alt==null)continue;rows.push({distKm:distKm,lat:lat,lon:lon,alt:Math.round(alt),estacion:est,s:(typeof sCode!=='undefined'?sCode:''),v:(typeof vImp!=='undefined'?vImp:0),a:(typeof aImp!=='undefined'?aImp:'')});if(est){var sk=distKm.toFixed(3);stMap[sk]={idx:null,name:est,distKm:distKm,alt:Math.round(alt),lat:lat,lon:lon}}if(distKm>thisFileMaxKm)thisFileMaxKm=distKm}if(detectedSimple&&!hasGlobal)cumulativeOffset=thisFileMaxKm}
+if(!rows.length){alert('No se encontraron filas válidas en los CSV de perfil.');return}rows.sort(function(a,b){return a.distKm-b.distKm});var merged=[];for(var r=0;r<rows.length;r++){if(!merged.length||Math.abs(merged[merged.length-1].distKm-rows[r].distKm)>.0005)merged.push(rows[r])}pData=merged.map(function(r){return {distKm:r.distKm,alt:r.alt,lat:r.lat,lon:r.lon,s:r.s||'',v:r.v||0,a:r.a||''}});if(hasSpeed())showSpeed=true;stations=Object.keys(stMap).map(function(k){return stMap[k]}).sort(function(a,b){return a.distKm-b.distKm});mkrs=[];pts=[];for(var s=0;s<stations.length;s++){var st=stations[s],m=L.circleMarker([st.lat,st.lon],{radius:5,color:'#374151',fillColor:'#374151',fillOpacity:1,weight:2}).addTo(map);m.bindTooltip(st.name,{permanent:true,direction:'top',offset:[0,-8],className:'stn-tip'});mkrs.push(m);pts.push({lat:st.lat,lon:st.lon,name:st.name});stations[s].idx=s}if(pline){map.removeLayer(pline);pline=null}var step=Math.max(1,Math.floor(pData.length/1200)),linePts=[];for(var i2=0;i2<pData.length;i2+=step)linePts.push([pData[i2].lat,pData[i2].lon]);if(pData.length&&(linePts.length===0||linePts[linePts.length-1][0]!==pData[pData.length-1].lat||linePts[linePts.length-1][1]!==pData[pData.length-1].lon))linePts.push([pData[pData.length-1].lat,pData[pData.length-1].lon]);if(linePts.length>=2)pline=L.polyline(linePts,{color:'#374151',weight:3,opacity:.7,dashArray:'8,6'}).addTo(map);updUI();renderProfile();var bounds=L.latLngBounds(pData.map(function(p){return[p.lat,p.lon]}));if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30]});setLineNote('Perfil importado correctamente. Si venían varios CSV simplificados, se han encadenado automáticamente por orden de selección.')}
 function importPointCSVs(files){var imported=0;for(var t=0;t<files.length;t++){var lines=files[t].text.split(/\r?\n/);for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(!line||line.charAt(0)==='#')continue;if(/km_global/i.test(line)||/perfil_id/i.test(line)||/altitud_m/i.test(line)&&/latitud/i.test(line)&&/longitud/i.test(line)||/^km;latitud;longitud;altitud_m/i.test(line))continue;var sep=line.indexOf(';')>=0?';':',',cols=splitCSVLine(line,sep);if(cols.length<2)continue;var lat=null,lon=null,name='';if(cols.length>=4){lat=parseNum(cols[1]);lon=parseNum(cols[2]);name=cols.length>=5?String(cols[4]||'').trim():''}else{lat=parseNum(cols[0]);lon=parseNum(cols[1]);name=cols.length>=3?String(cols[2]||'').trim():''}if(lat==null||lon==null)continue;var m=L.circleMarker([lat,lon],{radius:5,color:'#374151',fillColor:'#374151',fillOpacity:1,weight:2}).addTo(map);if(name){m.bindTooltip(name,{permanent:true,direction:'top',offset:[0,-8],className:'stn-tip'})}else if(imported%3===0){m.bindTooltip(''+(imported+1),{permanent:true,direction:'top',offset:[0,-8]})}(function(idx){m.on('click',function(ev){L.DomEvent.stopPropagation(ev);openNamePopup(idx)})})(pts.length);mkrs.push(m);pts.push({lat:lat,lon:lon,name:name});imported++}}if(imported>0){updLine();updUI();var bounds=L.latLngBounds(pts.map(function(p){return[p.lat,p.lon]}));if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30]});setInfoBox('Se importaron '+imported+' punto(s).')}else alert('No se encontraron puntos válidos en los CSV.')}
 </script>
 <script>
@@ -232,7 +262,7 @@ function osmLineList(){
 }
 function loadLineIndex(forceOsm){
   /* Con fichero precalculado: sus líneas salen al momento y se añaden las demás de OpenStreetMap */
-  var pre=[];if(PRE&&PRE.lines&&!forceOsm){for(var id in PRE.lines){var x=PRE.lines[id];pre.push({id:+id,ref:x.ref||'',name:x.name||''})}setLineIndex(pre)}
+  var pre=[];if(PRE&&PRE.lines&&!forceOsm){for(var id in PRE.lines){var x=PRE.lines[id];pre.push({id:/^\d+$/.test(id)?+id:id,ref:x.ref||'',name:x.name||''})}setLineIndex(pre)}
   var p=osmLineList().then(function(l){var have={};pre.forEach(function(a){have[a.id]=1});setLineIndex(pre.concat(l.filter(function(a){return !have[a.id]})));return LINE_INDEX});
   if(pre.length){p.catch(function(){});return Promise.resolve(LINE_INDEX)}
   return p;
@@ -259,6 +289,17 @@ function structOf(t){
 }
 var S_RANK={t:4,b:3,e:2,c:1};
 function speedOf(t){var ms=String((t&&t.maxspeed)||''),m=ms.match(/\d+/);if(!m)return 0;var v=+m[0];return /mph/i.test(ms)?Math.round(v*1.609):v}
+/* Ancho de vía (etiqueta gauge de OSM): I = ibérico 1.668, U = UIC 1.435, M = métrico 1.000, X = tercer carril (1.435 y 1.668), '' = sin dato */
+function gaugeOf(t){var g=String((t&&t.gauge)||'').replace(/\s/g,'');if(!g)return '';var a=g.split(/[;,]/),i=a.indexOf('1668')>=0,u=a.indexOf('1435')>=0,m=a.indexOf('1000')>=0;if(i&&u)return 'X';if(m)return 'M';if(u)return 'U';if(i)return 'I';return ''}
+function gaugeMix(a,b){if(!a)return b;if(!b||a===b)return a;if(a==='M'||b==='M')return 'M';return 'X'}
+function hasGauge(){for(var i=0;i<pData.length;i++)if(pData[i].a)return true;return false}
+/* Resumen del ancho por longitud: «ibérico», o «UIC 64 % · ibérico 36 %» */
+function gaugeSummary(rows){var L={},T=0;for(var i=0;i<rows.length-1;i++){var a=rows[i].a,d=rows[i+1].distKm-rows[i].distKm;if(!a||d<=0)continue;L[a]=(L[a]||0)+d;T+=d}if(!T)return '';var k=Object.keys(L).sort(function(x,y){return L[y]-L[x]});if(L[k[0]]/T>0.97)return GAUGE_SHORT[k[0]];return k.filter(function(x){return L[x]/T>=0.02}).map(function(x){return GAUGE_SHORT[x]+' '+Math.round(L[x]/T*100)+' %'}).join(' · ')}
+function gaugeTile(){var g=gaugeSummary(pData);return g?'<div class="st st-w"><div class="st-l">Ancho de vía</div><div class="st-v st-t">'+escH(g)+'</div></div>':''}
+var GAUGE_TXT={I:'ibérico (1.668 mm)',U:'UIC (1.435 mm)',M:'métrico (1.000 mm)',X:'tercer carril (1.435 y 1.668 mm)'},GAUGE_SHORT={I:'ibérico',U:'UIC',M:'métrico',X:'mixto'},GAUGE_MM={I:'1668',U:'1435',M:'1000',X:'1668+1435'};
+/* Redes que no se usan: metro, tranvía, FGC, FGV, Euskotren, Mallorca, Sóller y trenes turísticos */
+var EXCL_NET=/\b(FGC|FGV|Euskotren|Euskal Trenbide|Metro|Metropolitano|SFM|Serveis Ferroviaris de Mallorca|S[oó]ller|Ferrocarrils de la Generalitat|Tranv[ií]a|Tram)\b/i;
+function excludedNet(t){t=t||{};if(/^(subway|tram|light_rail|monorail|funicular|miniature|preserved)$/.test(t.railway||''))return true;if(t.usage==='tourism'||t['railway:preserved']==='yes')return true;return EXCL_NET.test([t.operator,t.network,t.owner].filter(Boolean).join(' '))}
 function MinHeap(){this.a=[]}
 MinHeap.prototype.push=function(k,v){var a=this.a;a.push([k,v]);var i=a.length-1;while(i>0){var p=(i-1)>>1;if(a[p][0]<=a[i][0])break;var t=a[p];a[p]=a[i];a[i]=t;i=p}};
 MinHeap.prototype.pop=function(){var a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;var i=0;for(;;){var l=2*i+1,r=l+1,m=i;if(l<a.length&&a[l][0]<a[m][0])m=l;if(r<a.length&&a[r][0]<a[m][0])m=r;if(m===i)break;var t=a[m];a[m]=a[i];a[i]=t;i=m}}return top};
@@ -268,19 +309,19 @@ function dijkstra(adj,src){
   while(h.a.length){var x=h.pop(),d=x[0],u=x[1];if(d>dist[u])continue;var e=adj[u];for(var i=0;i<e.length;i++){var v=e[i][0],nd=d+e[i][1];if(nd<dist[v]){dist[v]=nd;prev[v]=u;h.push(nd,v)}}}
   return {dist:dist,prev:prev};
 }
-function buildLinePath(ways){
+function buildLinePath(ways,opts){
   /* Las vías paralelas (doble vía) se funden en una sola: cada tramo se parte cada ~15 m
      y cada punto cae en una celda de ~25 m. Dos vías a pocos metros comparten celdas. */
-  var G=0.00025,idOf={},nodes=[],adj=[],edgeS={},edgeV={},pairs={};
+  var G=0.00025,idOf={},nodes=[],adj=[],edgeS={},edgeV={},edgeA={},pairs={};
   function nid(lat,lon){var k=Math.round(lat/G)+','+Math.round(lon/G);var id=idOf[k];if(id==null){id=idOf[k]=nodes.length;nodes.push({sl:0,so:0,n:0});adj.push([])}var nd=nodes[id];nd.sl+=lat;nd.so+=lon;nd.n++;return id}
   for(var w=0;w<ways.length;w++){
-    var g=ways[w].geometry||[],s=structOf(ways[w].tags),vmax=speedOf(ways[w].tags),prev=-1;
+    var g=ways[w].geometry||[],s=structOf(ways[w].tags),vmax=speedOf(ways[w].tags),ga=gaugeOf(ways[w].tags),prev=-1;
     for(var i=0;i<g.length;i++){
       var steps=1;if(i>0){steps=Math.max(1,Math.ceil(hav(g[i-1].lat,g[i-1].lon,g[i].lat,g[i].lon)/15))}
       for(var k=(i>0?1:0);k<=steps;k++){
         var t=i>0?k/steps:0,la=i>0?g[i-1].lat+t*(g[i].lat-g[i-1].lat):g[i].lat,lo=i>0?g[i-1].lon+t*(g[i].lon-g[i-1].lon):g[i].lon;
         var cur=nid(la,lo);
-        if(prev>=0&&cur!==prev){var key=prev<cur?prev+'_'+cur:cur+'_'+prev;if(!pairs[key]){pairs[key]=1;adj[prev].push([cur,0]);adj[cur].push([prev,0])}if(s&&S_RANK[s]>(S_RANK[edgeS[prev+'_'+cur]]||0)){edgeS[prev+'_'+cur]=s;edgeS[cur+'_'+prev]=s}if(vmax>(edgeV[key]||0))edgeV[key]=vmax}
+        if(prev>=0&&cur!==prev){var key=prev<cur?prev+'_'+cur:cur+'_'+prev;if(!pairs[key]){pairs[key]=1;adj[prev].push([cur,0]);adj[cur].push([prev,0])}if(s&&S_RANK[s]>(S_RANK[edgeS[prev+'_'+cur]]||0)){edgeS[prev+'_'+cur]=s;edgeS[cur+'_'+prev]=s}if(vmax>(edgeV[key]||0))edgeV[key]=vmax;if(ga)edgeA[key]=gaugeMix(edgeA[key]||'',ga)}
         prev=cur;
       }
     }
@@ -304,16 +345,46 @@ function buildLinePath(ways){
   function farthest(r){var m=-1,best=r;for(var i=0;i<r.dist.length;i++)if(isFinite(r.dist[i])&&r.dist[i]>m){m=r.dist[i];best=i}return best}
   var r1=dijkstra(adj,0),A2=farthest(r1),r2=dijkstra(adj,A2),B2=farthest(r2);
   var seq=[];for(var cur=B2;cur!==-1;cur=r2.prev[cur])seq.push(cur);seq.reverse();
-  var path=[],acc=0;
-  for(var i3=0;i3<seq.length;i3++){
-    if(i3>0)acc+=hav(nodes[seq[i3-1]].lat,nodes[seq[i3-1]].lon,nodes[seq[i3]].lat,nodes[seq[i3]].lon);
-    var sNext=i3<seq.length-1?(edgeS[seq[i3]+'_'+seq[i3+1]]||''):'';
-    var vNext=i3<seq.length-1?(edgeV[seq[i3]<seq[i3+1]?seq[i3]+'_'+seq[i3+1]:seq[i3+1]+'_'+seq[i3]]||0):0;
-    path.push({lat:nodes[seq[i3]].lat,lon:nodes[seq[i3]].lon,d:acc,s:sNext,v:vNext});
+  function toPath(sq){
+    var pth=[],ac=0;
+    for(var i3=0;i3<sq.length;i3++){
+      if(i3>0)ac+=hav(nodes[sq[i3-1]].lat,nodes[sq[i3-1]].lon,nodes[sq[i3]].lat,nodes[sq[i3]].lon);
+      var kk=i3<sq.length-1?(sq[i3]<sq[i3+1]?sq[i3]+'_'+sq[i3+1]:sq[i3+1]+'_'+sq[i3]):'';
+      pth.push({lat:nodes[sq[i3]].lat,lon:nodes[sq[i3]].lon,d:ac,s:kk?(edgeS[sq[i3]+'_'+sq[i3+1]]||''):'',v:kk?(edgeV[kk]||0):0,a:kk?(edgeA[kk]||''):''});
+    }
+    return pth;
+  }
+  var path=toPath(seq),acc=path.length?path[path.length-1].d:0;
+  /* Ramales: vías de la línea que el recorrido principal no usa (paralelas a más de 60 m, enlaces, otro trazado por un nudo).
+     Se sacan uno a uno, el más largo primero, si miden 1 km o más. Solo los usa el modo «Entre estaciones». */
+  var branches=[];
+  if(opts&&opts.branches){
+    var CG=0.0006,cell={},covered=new Uint8Array(nodes.length);
+    for(var q1=0;q1<nodes.length;q1++){var ck=Math.floor(nodes[q1].lat/CG)+','+Math.floor(nodes[q1].lon/CG);(cell[ck]=cell[ck]||[]).push(q1)}
+    function cover(sq){for(var a1=0;a1<sq.length;a1++){var nd=nodes[sq[a1]],ci=Math.floor(nd.lat/CG),cj=Math.floor(nd.lon/CG);covered[sq[a1]]=1;for(var da=-1;da<=1;da++)for(var db=-1;db<=1;db++){var cl=cell[(ci+da)+','+(cj+db)];if(!cl)continue;for(var c2=0;c2<cl.length;c2++){var o=cl[c2];if(!covered[o]&&hav(nd.lat,nd.lon,nodes[o].lat,nodes[o].lon)<60)covered[o]=1}}}}
+    cover(seq);
+    /* Dijkstra solo por los nudos alcanzados (mapas dispersos: rápido aunque haya muchos trozos pequeños) */
+    function sweep(src,ok){var dist={},prv={},vis=[],h=new MinHeap(),far=src,fm=0;dist[src]=0;h.push(0,src);
+      while(h.a.length){var x=h.pop(),d=x[0],u=x[1];if(d>dist[u])continue;vis.push(u);if(d>fm){fm=d;far=u}var e=adj[u];for(var i=0;i<e.length;i++){var v=e[i][0];if(!ok(u,v))continue;var nd=d+e[i][1];if(dist[v]==null||nd<dist[v]){dist[v]=nd;prv[v]=u;h.push(nd,v)}}}
+      return {far:far,len:fm,prv:prv,vis:vis}}
+    for(var it=0;it<30;it++){
+      /* tramo permitido: al menos un extremo sin cubrir (así el ramal arranca en la vía principal) */
+      var ok=function(u,v){return !covered[u]||!covered[v]};
+      var seen=new Uint8Array(nodes.length),best=null;
+      for(var u1=0;u1<nodes.length;u1++){
+        if(covered[u1]||seen[u1])continue;
+        var r=sweep(u1,ok);for(var z=0;z<r.vis.length;z++)seen[r.vis[z]]=1;
+        if(r.vis.length<3)continue;
+        var r3=sweep(r.far,ok);if(!best||r3.len>best.len)best={len:r3.len,src:r.far,far:r3.far,prv:r3.prv};
+      }
+      if(!best||best.len<1000)break;
+      var bs=[];for(var c3=best.far;c3!=null;c3=best.prv[c3])bs.push(c3);bs.reverse();
+      branches.push(toPath(bs));cover(bs);
+    }
   }
   /* aviso si el recorrido deja fuera mucha vía */
   var totalLen=0;for(var w2=0;w2<ways.length;w2++){var g2=ways[w2].geometry||[];for(var i4=1;i4<g2.length;i4++)totalLen+=hav(g2[i4-1].lat,g2[i4-1].lon,g2[i4].lat,g2[i4].lon)}
-  return {path:path,lengthM:acc,trackM:totalLen,components:nc};
+  return {path:path,lengthM:acc,trackM:totalLen,components:nc,branches:branches};
 }
 
 /* ---------- Muestras: cada "step" m y en cada boca de túnel / estribo ---------- */
@@ -331,8 +402,8 @@ function sampleLine(path,step){
   var L=path[path.length-1];push(L.lat,L.lon,L.d,'');
   /* g = tipo del tramo entre esta muestra y la siguiente (para colorear: solo túnel y puente); v = su velocidad máxima */
   var j=0;
-  for(var k=0;k<out.length-1;k++){var mid=(out[k].d+out[k+1].d)/2;while(j<path.length-2&&path[j+1].d<=mid)j++;var ps=path[j].s||'';out[k].g=(ps==='t'||ps==='b')?ps:'';out[k].v=path[j].v||0}
-  if(out.length){out[out.length-1].g='';out[out.length-1].v=0}
+  for(var k=0;k<out.length-1;k++){var mid=(out[k].d+out[k+1].d)/2;while(j<path.length-2&&path[j+1].d<=mid)j++;var ps=path[j].s||'';out[k].g=(ps==='t'||ps==='b')?ps:'';out[k].v=path[j].v||0;out[k].a=path[j].a||''}
+  if(out.length){out[out.length-1].g='';out[out.length-1].v=0;out[out.length-1].a=out.length>1?out[out.length-2].a:''}
   if(rs>=0)runs.push([rs,path[path.length-1].d]);
   out.runs=runs;   /* tramos [inicio,fin] en m de túnel o puente */
   return out;
@@ -451,14 +522,12 @@ function elevForPoints(points,opts){
 }
 
 /* ---------- Construye el perfil de una línea (sirve para vivo y para preparar) ---------- */
-function computeLineProfile(line,opts){
-  opts=opts||{};var prog=opts.onProg||function(){};
-  prog(3,'Descargando el trazado de la línea…');
-  /* Trazado = vías de la relación de la línea + vías etiquetadas con su número (ref).
-     Así se completa la línea cuando la relación de OpenStreetMap está incompleta. */
-  /* Consulta 1: vías (búsqueda exacta del número, mucho más ligera que una expresión regular en toda España).
+/* Descarga las vías de una línea y las estaciones de su zona. Quita metro, tranvía, FGC, FGV, Euskotren, Mallorca, Sóller y turísticos. */
+function fetchLineData(line,opts){
+  var prog=opts.onProg||function(){};
+  /* Consulta 1: vías de la relación + vías con el número de la línea (búsqueda exacta).
      Consulta 2: estaciones dentro del rectángulo de la línea; luego se filtran por distancia al recorrido. */
-  var pRel=line.id?'rel('+line.id+');way(r);':'',pRef='';
+  var pRel=/^\d+$/.test(String(line.id||''))?'rel('+line.id+');way(r);':'',pRef='';
   var num=String(line.ref||'').replace(/^0+/,'');
   if(/^\d+$/.test(num)){var r3=('00'+num).slice(-3);pRef='way["ref"="'+r3+'"]('+SPAIN_BBOX+');'+(r3!==num?'way["ref"="'+num+'"]('+SPAIN_BBOX+');':'')}
   function wq(p){return '[out:json][timeout:180];('+p+');out tags geom;'}
@@ -467,50 +536,106 @@ function computeLineProfile(line,opts){
   var tries=[pRel+pRef];if(pRel&&pRef){tries.push(pRef);tries.push(pRel)}
   function getWays(k){return opQuery(wq(tries[k]),opts.signal).catch(function(e){if((opts.signal&&opts.signal.aborted)||k+1>=tries.length)throw e;prog(4,'Servidores lentos. Pruebo una consulta más ligera…');return getWays(k+1)})}
   return getWays(0).then(function(j){
-    var allW=(j.elements||[]).filter(function(e){return e.type==='way'&&e.geometry&&/^(rail|narrow_gauge|light_rail)$/.test((e.tags||{}).railway||'')});
+    var allW=(j.elements||[]).filter(function(e){return e.type==='way'&&e.geometry&&/^(rail|narrow_gauge)$/.test((e.tags||{}).railway||'')&&!excludedNet(e.tags)});
     var ways=allW.filter(function(e){return !/^(yard|siding|spur|crossover)$/.test(e.tags.service||'')});
     if(!ways.length)ways=allW;   /* accesos y ramales cortos: a veces toda la línea está marcada como ramal */
     if(!ways.length)throw new Error('OpenStreetMap no tiene trazado para esta línea.');
     var bb=[90,180,-90,-180];ways.forEach(function(w){w.geometry.forEach(function(g){if(g.lat<bb[0])bb[0]=g.lat;if(g.lon<bb[1])bb[1]=g.lon;if(g.lat>bb[2])bb[2]=g.lat;if(g.lon>bb[3])bb[3]=g.lon})});
     var sq='[out:json][timeout:120];nw["railway"~"^(station|halt)$"]["name"]["station"!~"^(subway|light_rail|tram|monorail|funicular)$"]('+[bb[0]-.003,bb[1]-.003,bb[2]+.003,bb[3]+.003].map(function(x){return x.toFixed(4)}).join(',')+');out tags center;';
     prog(6,'Trazado descargado. Buscando estaciones…');
-    return opQuery(sq,opts.signal).then(function(js){return {ways:ways,st:js.elements||[]}},function(e){if(opts.signal&&opts.signal.aborted)throw e;return {ways:ways,st:[]}});
-  }).then(function(res){
-    var ways=res.ways,stNodes=res.st.filter(function(e){return e.tags&&e.tags.name});
-    var built=buildLinePath(ways);if(!built||built.path.length<2)throw new Error('No se pudo unir el trazado de la línea.');
-    var step=opts.step||Math.max(250,Math.round(built.lengthM/800));
-    var samples=sampleLine(built.path,step),bad=markUnreliable(samples,STRUCT_BUF);
-    /* línea corta toda en túnel o puente: al menos los dos extremos usan el terreno */
-    if(samples.filter(function(s,i){return !bad[i]}).length<2){bad[0]=false;bad[samples.length-1]=false}
-    var open=samples.filter(function(s,i){return !bad[i]});
-    prog(10,'Trazado listo: '+(built.lengthM/1000).toFixed(1)+' km, '+open.length+' puntos de terreno.');
-    return elevForPoints(open,{signal:opts.signal,isAlive:opts.isAlive,waitOn429:opts.waitOn429,onProg:function(d,t,m){prog(10+Math.round(85*d/Math.max(1,t)),m)}}).then(function(alts){
-      for(var i=0;i<open.length;i++)open[i].alt=alts[i];
-      if(!hasV(alts))throw new Error('No se pudieron obtener altitudes.');
-      interpolateStructures(samples,bad);smoothOpen(samples,bad);var nfix=capGrade(samples,GRADE_MAX);
-      /* estaciones proyectadas sobre el trazado (a menos de 200 m del recorrido) */
-      var st=[],seen={},path=built.path,PG={},GC=0.004;
-      path.forEach(function(p,ix){var k=Math.floor(p.lat/GC)+','+Math.floor(p.lon/GC);(PG[k]=PG[k]||[]).push(ix)});
-      stNodes.forEach(function(n){
-        var nm=(n.tags&&n.tags.name)||'';if(!nm||seen[nm])return;
-        var la=n.lat!=null?n.lat:(n.center&&n.center.lat),lo=n.lon!=null?n.lon:(n.center&&n.center.lon);if(la==null)return;
-        var best=1e12,bd=0,ci=Math.floor(la/GC),cj=Math.floor(lo/GC);
-        for(var ga=-1;ga<=1;ga++)for(var gb=-1;gb<=1;gb++){var cell=PG[(ci+ga)+','+(cj+gb)];if(!cell)continue;for(var c=0;c<cell.length;c++){var pk=path[cell[c]],dd=hav(la,lo,pk.lat,pk.lon);if(dd<best){best=dd;bd=pk.d}}}
-        if(best>200)return;
-        var bi=0,bk=1e12;for(var k2=0;k2<samples.length;k2++){var dk=Math.abs(samples[k2].d-bd);if(dk<bk){bk=dk;bi=k2}}
-        seen[nm]=1;
-        st.push({name:nm,distKm:samples[bi].d/1000,alt:Math.round(samples[bi].alt),lat:la,lon:lo,ele:parseFloat(String((n.tags&&n.tags.ele)||'').replace(',','.'))});
-      });
-      st.sort(function(a,b){return a.distKm-b.distKm});
-      return checkProfile(orientProfile({
-        id:line.id,ref:line.ref||'',name:line.name||'',
-        km:built.lengthM/1000,trackKm:built.trackM/1000,fix:2,ajustados:nfix,
-        p:samples.map(function(s){return [+(s.d/1000).toFixed(3),Math.round(s.alt),+s.lat.toFixed(5),+s.lon.toFixed(5),s.g||'',s.v||0]}),
-        st:st.map(function(s){return [s.name,+s.distKm.toFixed(3),s.alt,+s.lat.toFixed(5),+s.lon.toFixed(5),isFinite(s.ele)?Math.round(s.ele):null]})
-      },line));
+    return opQuery(sq,opts.signal).then(function(js){return js.elements||[]},function(e){if(opts.signal&&opts.signal.aborted)throw e;return []}).then(function(st){
+      return {ways:ways,st:st.filter(function(e){return e.tags&&e.tags.name&&!excludedNet(e.tags)})};
     });
   });
 }
+/* Muestras + puntos sin altitud fiable (junto a túneles y puentes) */
+function prepSamples(path,step){
+  var samples=sampleLine(path,step),bad=markUnreliable(samples,STRUCT_BUF);
+  /* tramo corto todo en túnel o puente: al menos los dos extremos usan el terreno */
+  if(samples.filter(function(s,i){return !bad[i]}).length<2){bad[0]=false;bad[samples.length-1]=false}
+  return {samples:samples,bad:bad,open:samples.filter(function(s,i){return !bad[i]})};
+}
+function finishSamples(o){interpolateStructures(o.samples,o.bad);smoothOpen(o.samples,o.bad);return capGrade(o.samples,GRADE_MAX)}
+function rowsOf(samples){return samples.map(function(s){return [+(s.d/1000).toFixed(3),Math.round(s.alt),+s.lat.toFixed(5),+s.lon.toFixed(5),s.g||'',s.v||0,s.a||'']})}
+/* Cada estación va al recorrido más cercano (principal o ramal), a menos de 200 m. Devuelve una lista por recorrido. */
+function projectStations(stNodes,paths,sampleSets){
+  var GC=0.004,PG={},out=paths.map(function(){return []}),seen={};
+  paths.forEach(function(path,pi){path.forEach(function(p,ix){var k=Math.floor(p.lat/GC)+','+Math.floor(p.lon/GC);(PG[k]=PG[k]||[]).push([pi,ix])})});
+  stNodes.forEach(function(n){
+    var nm=n.tags.name;if(seen[nm])return;
+    var la=n.lat!=null?n.lat:(n.center&&n.center.lat),lo=n.lon!=null?n.lon:(n.center&&n.center.lon);if(la==null)return;
+    var best=1e12,bp=0,bd=0,ci=Math.floor(la/GC),cj=Math.floor(lo/GC);
+    for(var ga=-1;ga<=1;ga++)for(var gb=-1;gb<=1;gb++){var cell=PG[(ci+ga)+','+(cj+gb)];if(!cell)continue;for(var c=0;c<cell.length;c++){var pk=paths[cell[c][0]][cell[c][1]],dd=hav(la,lo,pk.lat,pk.lon);if(dd<best){best=dd;bp=cell[c][0];bd=pk.d}}}
+    if(best>200)return;
+    var S=sampleSets[bp],bi=0,bk=1e12;for(var k2=0;k2<S.length;k2++){var dk=Math.abs(S[k2].d-bd);if(dk<bk){bk=dk;bi=k2}}
+    seen[nm]=1;var ele=parseFloat(String(n.tags.ele||'').replace(',','.'));
+    out[bp].push([nm,+(S[bi].d/1000).toFixed(3),Math.round(S[bi].alt),+la.toFixed(5),+lo.toFixed(5),isFinite(ele)?Math.round(ele):null]);
+  });
+  out.forEach(function(a){a.sort(function(x,y){return x[1]-y[1]})});
+  return out;
+}
+function branchStep(step){return Math.min(step,500)}
+function computeLineProfile(line,opts){
+  opts=opts||{};var prog=opts.onProg||function(){};
+  prog(3,'Descargando el trazado de la línea…');
+  return fetchLineData(line,opts).then(function(res){
+    var built=buildLinePath(res.ways,{branches:true});if(!built||built.path.length<2)throw new Error('No se pudo unir el trazado de la línea.');
+    var step=opts.step||Math.max(250,Math.round(built.lengthM/800));
+    var main=prepSamples(built.path,step),brs=built.branches.map(function(bp){return prepSamples(bp,branchStep(step))});
+    var open=main.open.concat.apply(main.open,brs.map(function(b){return b.open}));
+    prog(10,'Trazado listo: '+(built.lengthM/1000).toFixed(1)+' km'+(brs.length?' y '+brs.length+' ramales':'')+', '+open.length+' puntos de terreno.');
+    return elevForPoints(open,{signal:opts.signal,isAlive:opts.isAlive,waitOn429:opts.waitOn429,onProg:function(d,t,m){prog(10+Math.round(85*d/Math.max(1,t)),m)}}).then(function(alts){
+      for(var i=0;i<open.length;i++)open[i].alt=alts[i];
+      if(!hasV(alts))throw new Error('No se pudieron obtener altitudes.');
+      var nfix=finishSamples(main);brs.forEach(finishSamples);
+      var sts=projectStations(res.st,[built.path].concat(built.branches),[main.samples].concat(brs.map(function(b){return b.samples})));
+      var prof=orientProfile({
+        id:line.id,ref:line.ref||'',name:line.name||'',
+        km:built.lengthM/1000,trackKm:built.trackM/1000,fix:2,ajustados:nfix,anchos:1,
+        p:rowsOf(main.samples),st:sts[0]
+      },line);
+      prof.ramales=brs.map(function(b,ix){return {km:+(b.samples[b.samples.length-1].d/1000).toFixed(3),p:rowsOf(b.samples),st:sts[ix+1]}});
+      if(!prof.name)prof.name=autoLineName(prof);
+      return checkProfile(prof);
+    });
+  });
+}
+/* Añade a un perfil ya guardado el ancho de vía de cada punto y los ramales (solo pide altitudes de los ramales) */
+function enrichLineProfile(prof,line,opts){
+  opts=opts||{};var prog=opts.onProg||function(){};
+  prog(3,'Descargando el trazado para ancho y ramales…');
+  return fetchLineData(line,opts).then(function(res){
+    var built=buildLinePath(res.ways,{branches:true});if(!built||built.path.length<2)throw new Error('No se pudo unir el trazado de la línea.');
+    /* ancho: el del punto del trazado más cercano */
+    var all=[built.path].concat(built.branches),GC=0.002,PG={};
+    all.forEach(function(pth){pth.forEach(function(p){var k=Math.floor(p.lat/GC)+','+Math.floor(p.lon/GC);(PG[k]=PG[k]||[]).push(p)})});
+    function gaugeAt(la,lo){var best=1e12,g='',ci=Math.floor(la/GC),cj=Math.floor(lo/GC);for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var c=PG[(ci+a)+','+(cj+b)];if(!c)continue;for(var i=0;i<c.length;i++){var d=hav(la,lo,c[i].lat,c[i].lon);if(d<best){best=d;g=c[i].a||''}}}return best<150?g:''}
+    prof.p.forEach(function(r,i){var nx=prof.p[i+1]||r;r[6]=gaugeAt((r[2]+nx[2])/2,(r[3]+nx[3])/2)||gaugeAt(r[2],r[3])});
+    /* ramales: solo los que no recorre ya el perfil guardado */
+    var mainPts=prof.p.map(function(r){return {lat:r[2],lon:r[3]}}),MG={};
+    mainPts.forEach(function(p){var k=Math.floor(p.lat/GC)+','+Math.floor(p.lon/GC);(MG[k]=MG[k]||[]).push(p)});
+    function nearMain(p){var ci=Math.floor(p.lat/GC),cj=Math.floor(p.lon/GC);for(var a=-1;a<=1;a++)for(var b=-1;b<=1;b++){var c=MG[(ci+a)+','+(cj+b)];if(!c)continue;for(var i=0;i<c.length;i++)if(hav(p.lat,p.lon,c[i].lat,c[i].lon)<150)return true}return false}
+    var cand=[built.path].concat(built.branches).filter(function(pth){var n=0;pth.forEach(function(p,i){if(i%5===0&&!nearMain(p))n++});return n*5*15>1000});   /* > ~1 km fuera del perfil guardado */
+    /* de cada candidato se quitan los trozos que ya están en el perfil guardado */
+    var pieces=[];cand.forEach(function(pth){var cur=[];pth.forEach(function(p){if(nearMain(p)){if(cur.length){cur.push(p);pieces.push(cur);cur=[]}else cur=[p]}else cur.push(p)});if(cur.length)pieces.push(cur)});
+    pieces=pieces.map(function(pc){var d0=pc[0].d;return pc.map(function(p){return {lat:p.lat,lon:p.lon,d:p.d-d0,s:p.s,v:p.v,a:p.a}})}).filter(function(pc){return pc.length>1&&pc[pc.length-1].d>=1000});
+    var brs=pieces.map(function(pc){return prepSamples(pc,500)}),open=[].concat.apply([],brs.map(function(b){return b.open}));
+    prog(10,'Ancho asignado. '+brs.length+' ramales, '+open.length+' puntos de terreno.');
+    return (open.length?elevForPoints(open,{signal:opts.signal,isAlive:opts.isAlive,waitOn429:opts.waitOn429,onProg:function(d,t,m){prog(10+Math.round(85*d/Math.max(1,t)),m)}}):Promise.resolve([])).then(function(alts){
+      for(var i=0;i<open.length;i++)open[i].alt=alts[i];
+      if(open.length&&!hasV(alts))throw new Error('No se pudieron obtener altitudes.');
+      brs.forEach(finishSamples);
+      /* estaciones: las que ya tiene el perfil se quedan; las nuevas van al ramal más cercano */
+      var have={};(prof.st||[]).forEach(function(s){have[s[0]]=1});
+      var sts=projectStations(res.st,[built.path].concat(pieces),[[{d:0,alt:0}]].concat(brs.map(function(b){return b.samples})));
+      prof.ramales=brs.map(function(b,ix){return {km:+(b.samples[b.samples.length-1].d/1000).toFixed(3),p:rowsOf(b.samples),st:sts[ix+1].filter(function(s){return !have[s[0]]})}});
+      prof.anchos=1;
+      return checkProfile(prof);
+    });
+  });
+}
+/* Nombre para líneas sin relación en OSM: «Línea 300: primera estación – última estación» */
+function autoLineName(prof){var st=prof.st||[];return 'Línea '+prof.ref+(st.length>1?': '+st[0][0]+' – '+st[st.length-1][0]:'')}
 
 /* ---------- Sentido: km 0 en el origen que indica la línea (etiquetas from/to o su nombre) ---------- */
 function normTxt(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
@@ -531,7 +656,7 @@ function matchKm(name,st){
 }
 function reverseRows(p,tot){
   var r=p.slice().reverse();
-  return r.map(function(row,i){var nx=r[i+1];return [+(tot-row[0]).toFixed(3),row[1],row[2],row[3],nx?(nx[4]||''):'',nx?(nx[5]||0):0]});
+  return r.map(function(row,i){var nx=r[i+1];return [+(tot-row[0]).toFixed(3),row[1],row[2],row[3],nx?(nx[4]||''):'',nx?(nx[5]||0):0,nx?(nx[6]||''):(row[6]||'')]});
 }
 function orientProfile(prof,line){
   if(!prof.p.length)return prof;
@@ -582,13 +707,13 @@ function showLineProfile(prof){
   repairProfile(prof);
   clearAll();lineMode=true;
   curTitle=prof.ruta?'Ruta · '+prof.name:(prof.ref?'Línea '+prof.ref+' · ':'')+prof.name;
-  pData=prof.p.map(function(r){return {distKm:r[0],alt:r[1],lat:r[2],lon:r[3],s:r[4]||'',v:r[5]||0}});
+  pData=prof.p.map(function(r){return {distKm:r[0],alt:r[1],lat:r[2],lon:r[3],s:r[4]||'',v:r[5]||0,a:r[6]||''}});
   stations=prof.st.map(function(r){return {idx:null,name:r[0],distKm:r[1],alt:r[2],lat:r[3],lon:r[4]}});
   drawLineOnMap();renderProfile();
   document.getElementById('sbH').textContent='📊 '+curTitle;
   if(prof.trackKm&&prof.km<prof.trackKm*0.3)setLineNote('Aviso: OpenStreetMap tiene '+prof.trackKm.toFixed(0)+' km de vía en esta línea y el perfil recorre '+prof.km.toFixed(0)+' km. Puede ser una línea con ramales o con doble vía mapeada por separado. Revisa el trazado en el mapa.');
-  if(prof.chk)setLineNote(chkText(prof));
-  if(prof.ruta)setRouteLegs(prof);
+  if(prof.chk&&PREP_MODE)setLineNote(chkText(prof));   /* la comprobación solo se ve en ?preparar y en el informe */
+  if(prof.ruta)setRouteLegs(prof);else ROUTE_OPTS=[];
 }
 function setLineNote(msg){var ra=document.getElementById('rsA');if(!ra)return;var d=document.createElement('div');d.className='okbox';d.style.marginBottom='10px';d.textContent='ℹ️ '+msg;ra.insertBefore(d,ra.firstChild)}
 function drawLineOnMap(){
@@ -612,7 +737,7 @@ function s2color(s){return s==='t'?'#d97706':(s==='b'?'#0284c7':'#374151')}
 function reverseLine(){
   if(!pData.length)return;var tot=pData[pData.length-1].distKm;
   /* misma lógica que el sentido automático: el tramo de estructura va asociado al punto de inicio de cada tramo */
-  pData=reverseRows(pData.map(function(p){return [p.distKm,p.alt,p.lat,p.lon,p.s,p.v]}),tot).map(function(r){return {distKm:r[0],alt:r[1],lat:r[2],lon:r[3],s:r[4],v:r[5]}});
+  pData=reverseRows(pData.map(function(p){return [p.distKm,p.alt,p.lat,p.lon,p.s,p.v,p.a]}),tot).map(function(r){return {distKm:r[0],alt:r[1],lat:r[2],lon:r[3],s:r[4],v:r[5],a:r[6]}});
   stations=stations.map(function(s){return {idx:null,name:s.name,distKm:+(tot-s.distKm).toFixed(3),alt:s.alt,lat:s.lat,lon:s.lon}}).sort(function(a,b){return a.distKm-b.distKm});
   renderProfile();
 }
@@ -636,13 +761,27 @@ function lineProfile(){
   });
 }
 
-/* ---------- Ruta entre dos estaciones (dentro de una línea o uniendo varias) ----------
-   Red: las líneas con perfil ya calculado (fichero precalculado y las calculadas en esta sesión).
-   Nudos: estaciones, extremos de línea y enlaces (extremo de una línea a menos de 300 m de otra vía).
-   Se unen en un nudo: puntos de líneas distintas con el mismo nombre (< 3 km) y enlaces.
-   Camino: Dijkstra por km de vía, con 3 km de penalización por cada cambio de línea. */
-var LIVE_LINES={},ROUTE_G=null,ROUTE_JOIN_M=300,ROUTE_SAME_NAME_M=3000,ROUTE_CHANGE_KM=3;
+/* ---------- Ruta entre estaciones (una línea o varias, con estaciones de paso y opciones) ----------
+   Red: líneas con perfil ya calculado (fichero precalculado + calculadas en esta sesión), con sus ramales.
+   Nudos: estaciones, extremos de vía y enlaces (extremo de una vía a menos de 300 m de otra).
+   Se unen en un nudo: estaciones con el mismo nombre (< 3 km) y enlaces.
+   Ancho de vía: ibérico (I), UIC (U), métrico (M), tercer carril (X). Entre ibérico y UIC solo se cambia
+   en un cambiador (por su nombre) o en un tramo de tercer carril. El métrico no se une con los otros. */
+var LIVE_LINES={},ROUTE_G=null,ROUTE_JOIN_M=300,ROUTE_SAME_NAME_M=3000,ROUTE_CHANGE_KM=3,ROUTE_GAUGE_KM=5,ROUTE_MAX_VIA=3,ROUTE_OPTS=[];
+var CHANGER_RE=/\b(cambiador|canviador|intercambiador de ancho)\b/i;
+/* Cambiadores de ancho de OpenStreetMap (railway=gauge_conversion o nombre «Cambiador/Canviador»), consulta del 30/11/2026.
+   [nombre, latitud, longitud]. Entre paréntesis, el lugar cuando OSM solo dice «Cambiador de ancho». */
+var CHANGERS=[["Cambiador de Albacete",38.996,-1.8434],["Cambiador Zaragoza Delicias",41.6688,-0.9295],["Cambiador de Valencia",39.4557,-0.3813],
+  ["Cambiador de Villamuriel",41.9763,-4.4915],["Cambiador de Vilecha",42.5433,-5.5727],["Cambiador de Burgos",42.3727,-3.6596],
+  ["Cambiador de León Clasificación",42.5816,-5.5796],["Canviador de la Boella",41.1395,1.1637],["Cambiador de Taboadela",42.2562,-7.8155],
+  ["Cambiador de Campomanes",43.1094,-5.8216],["Cambiador de Valencia FSL",39.4418,-0.3796],["Cambiador de ancho (Madrid-Atocha)",40.4011,-3.6807],
+  ["Cambiador de Valdestillas",41.4834,-4.7805],["Cambiador de ancho (Plasencia de Jalón)",41.6963,-1.2281],["Cambiador de ancho (Córdoba)",37.8782,-4.808],
+  ["Cambiador de ancho (Albacete)",39.0536,-1.9092],["Cambiador de ancho (Alcolea de Córdoba)",37.9247,-4.692],["Cambiador de ancho (Zamora)",41.5136,-5.7457],
+  ["Intercanviador d'ample Roda de Berà",41.184,1.4415],["Cambiador de ancho (Medina del Campo)",41.2926,-4.9364],["Cambiador Ancho Santa Catalina",40.3729,-3.6784],
+  ["Cambiador de ancho (Granada)",37.2024,-3.6251],["Cambiador de Irún",43.3489,-1.7884]];
 function routeSrc(){var o={},k;if(PRE&&PRE.lines)for(k in PRE.lines)o[k]=PRE.lines[k];for(k in LIVE_LINES)if(!o[k])o[k]=LIVE_LINES[k];return o}
+/* Ancho por defecto si la vía no tiene dato: las líneas 740–799 son de ancho métrico */
+function lineDefaultGauge(ref){var n=parseInt(String(ref||'').replace(/^0+/,''),10);return n>=740&&n<=799?'M':''}
 function projOnPath(P,lat,lon){
   /* punto más cercano de la polilínea P ([km,alt,lat,lon,...]) a (lat,lon): {m: distancia en m, km} */
   var kx=111320*Math.cos(lat*Math.PI/180),ky=110540,best={m:1e12,km:0};
@@ -653,98 +792,187 @@ function projOnPath(P,lat,lon){
   }
   return best;
 }
+/* ---- Búsqueda de estaciones: sin tildes ni letras propias, nombres en castellano y por trozos ---- */
+function normKey(s){return String(s||'').replace(/l[·.]l/gi,'ll').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+/* nombre en catalán, valenciano, euskera o gallego → castellano (palabra a palabra o frase) */
+var ALIAS_W={lleida:'lerida',girona:'gerona',ourense:'orense',castello:'castellon',alacant:'alicante',elx:'elche',xativa:'jativa',sagunt:'sagunto',
+  estacio:'estacion',franca:'francia',nord:'norte',placa:'plaza',passeig:'paseo',sant:'san',vilanova:'villanueva',vilafranca:'villafranca',figueres:'figueras',
+  terrassa:'tarrasa',hendaia:'hendaya',altsasu:'alsasua',arrasate:'mondragon',bergara:'vergara',ordizia:'ordicia',errenteria:'renteria',pasaia:'pasajes',
+  zarautz:'zarauz',gernika:'guernica',vilagarcia:'villagarcia',arousa:'arosa',borriana:'burriana',benicassim:'benicasim',orpesa:'oropesa',vinaros:'vinaroz',
+  alzira:'alcira',xirivella:'chirivella',oriola:'orihuela',alcoi:'alcoy',vic:'vich',canviador:'cambiador',bilbo:'bilbao',gasteiz:'vitoria',iruna:'pamplona',
+  donostia:'san sebastian',sagrera:'sagrera',massanes:'masanas',macanet:'masanet',lloret:'lloret',girones:'gerones',portbou:'port bou',puigcerda:'puigcerda',
+  vilaseca:'vilaseca',tortosa:'tortosa',mollet:'mollet',granollers:'granollers',cerdanyola:'cerdanola',montcada:'moncada',badalona:'badalona',
+  sants:'sants',gracia:'gracia',sabadell:'sabadell',xativa_:'jativa',ondara:'ondara',denia:'denia',xeraco:'jeraco',xeresa:'jeresa',tavernes:'tabernes',
+  massalfassar:'masalfasar',albuixech:'albuixech',meliana:'meliana',puzol:'pusol',pucol:'puzol',almussafes:'almusafes',benifaio:'benifayo',silla:'silla',
+  catarroja:'catarroja',algemesi:'algemesi',carcaixent:'carcagente',manuel:'manuel',lalcudia:'alcudia',ontinyent:'onteniente',agullent:'agullent',
+  porrino:'porrino',redondela:'redondela',sanxenxo:'sanjenjo',padron:'padron',cesures:'cesures',gudina:'gudina',barco:'barco',ponferrada:'ponferrada'};
+var ALIAS_P=[['a coruna','la coruna'],['o porrino','porrino'],['a gudina','la gudina'],['o barco','el barco'],['vila real','villarreal'],['la vila joiosa','villajoyosa'],
+  ['vall d uixo','vall de uxo'],['l hospitalet','hospitalet'],['arenys de mar','arenys de mar'],['castello de la plana','castellon de la plana']];
+var ALIAS_Q={bcn:'barcelona',mad:'madrid',vlc:'valencia',zgz:'zaragoza',svq:'sevilla',bio:'bilbao',agp:'malaga',lerida:'lerida',gerona:'gerona'};
+function aliasKey(k){var x=' '+k+' ';ALIAS_P.forEach(function(a){x=x.split(' '+a[0]+' ').join(' '+a[1]+' ')});return x.trim().split(' ').map(function(w){return ALIAS_W[w]||w}).join(' ')}
+function stationKeys(label){var k=normKey(label),a=aliasKey(k),t={};(k+' '+a).split(' ').forEach(function(w){if(w)t[w]=1});return {key:k,akey:a,toks:Object.keys(t)}}
+function searchStations(G,q,max){
+  var qn=normKey(q);if(!qn)return [];
+  var qt=qn.split(' ').map(function(w){return ALIAS_Q[w]||w}),qa=aliasKey(qt.join(' '));qt=qa.split(' ');
+  var res=[];
+  G.list.forEach(function(s){
+    var ok=qt.every(function(w){for(var i=0;i<s.toks.length;i++)if(s.toks[i].indexOf(w)===0)return true;return false});if(!ok)return;
+    var sc=(s.key===qn||s.akey===qa)?0:(s.key.indexOf(qn)===0||s.akey.indexOf(qa)===0)?1:(s.toks[0]&&s.toks[0].indexOf(qt[0])===0)?2:3;
+    res.push({s:s,sc:sc});
+  });
+  res.sort(function(a,b){return a.sc-b.sc||a.s.label.length-b.s.label.length||a.s.label.localeCompare(b.s.label,'es')});
+  return res.slice(0,max||12).map(function(r){return r.s});
+}
+/* ---- Red ---- */
 function buildRouteGraph(){
-  var src=routeSrc(),keys=Object.keys(src).filter(function(k){var l=src[k];return l&&l.p&&l.p.length>1&&l.km>=1}).sort();
-  var sig=keys.join(',');if(ROUTE_G&&ROUTE_G.sig===sig)return ROUTE_G;
-  var lines=keys.map(function(k){var l=repairProfile(src[k]),bb=[90,180,-90,-180];l.p.forEach(function(r){if(r[2]<bb[0])bb[0]=r[2];if(r[3]<bb[1])bb[1]=r[3];if(r[2]>bb[2])bb[2]=r[2];if(r[3]>bb[3])bb[3]=r[3]});return {id:k,prof:l,bb:bb}});
+  /* también las líneas cortas (accesos a cambiadores, enlaces): unen redes aunque no salgan en la lista de líneas */
+  var src=routeSrc(),keys=Object.keys(src).filter(function(k){var l=src[k];return l&&l.p&&l.p.length>1}).sort();
+  var sig=keys.join(',')+'|'+keys.reduce(function(a,k){return a+(src[k].ramales?src[k].ramales.length:0)+(src[k].anchos?1:0)},0);if(ROUTE_G&&ROUTE_G.sig===sig)return ROUTE_G;
+  /* vías: recorrido principal de cada línea y sus ramales */
+  var tracks=[];
+  keys.forEach(function(k){var l=repairProfile(src[k]),dg=lineDefaultGauge(l.ref);
+    function add(p,st,br){if(!p||p.length<2)return;var bb=[90,180,-90,-180];p.forEach(function(r){if(r[2]<bb[0])bb[0]=r[2];if(r[3]<bb[1])bb[1]=r[3];if(r[2]>bb[2])bb[2]=r[2];if(r[3]>bb[3])bb[3]=r[3]});
+      tracks.push({key:k,ref:l.ref||'',name:l.name||'',p:p,st:st||[],bb:bb,branch:br,dg:dg})}
+    add(l.p,l.st,false);(l.ramales||[]).forEach(function(r){add(r.p,r.st,true)});
+  });
   var pts=[],par=[];
-  function add(li,km,lat,lon,name){pts.push({li:li,km:km,lat:lat,lon:lon,name:name||''});par.push(par.length);return pts.length-1}
+  function addPt(ti,km,lat,lon,name){pts.push({ti:ti,km:km,lat:lat,lon:lon,name:name||''});par.push(par.length);return pts.length-1}
   function find(x){while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x}
   function join(a,b){a=find(a);b=find(b);if(a!==b)par[b]=a}
-  lines.forEach(function(L,li){
-    var P=L.prof.p,z=P[P.length-1];
-    L.e0=add(li,P[0][0],P[0][2],P[0][3]);L.e1=add(li,z[0],z[2],z[3]);
-    (L.prof.st||[]).forEach(function(s){if(isFinite(s[1])&&isFinite(s[3]))add(li,s[1],s[3],s[4],s[0])});
+  tracks.forEach(function(T,ti){
+    var P=T.p,z=P[P.length-1];
+    T.e0=addPt(ti,P[0][0],P[0][2],P[0][3]);T.e1=addPt(ti,z[0],z[2],z[3]);
+    T.st.forEach(function(s){if(isFinite(s[1])&&isFinite(s[3]))addPt(ti,s[1],s[3],s[4],s[0])});
   });
-  /* enlaces: extremo de una línea cerca de la vía de otra */
+  /* enlaces: extremo de una vía cerca de otra vía */
   var dg=ROUTE_JOIN_M/111000;
-  lines.forEach(function(A,ia){[A.e0,A.e1].forEach(function(e){var q=pts[e];
-    lines.forEach(function(B,ib){if(ib===ia)return;var b=B.bb,dl=dg/Math.cos(q.lat*Math.PI/180);
+  tracks.forEach(function(A,ia){[A.e0,A.e1].forEach(function(e){var q=pts[e];
+    tracks.forEach(function(B,ib){if(ib===ia)return;var b=B.bb,dl=dg/Math.cos(q.lat*Math.PI/180);
       if(q.lat<b[0]-dg||q.lat>b[2]+dg||q.lon<b[1]-dl||q.lon>b[3]+dl)return;
-      var pr=projOnPath(B.prof.p,q.lat,q.lon);if(pr.m<=ROUTE_JOIN_M)join(e,add(ib,pr.km,q.lat,q.lon))});
+      var pr=projOnPath(B.p,q.lat,q.lon);if(pr.m<=ROUTE_JOIN_M)join(e,addPt(ib,pr.km,q.lat,q.lon))});
   })});
-  /* el mismo nombre en líneas distintas = la misma estación */
-  var byName={};pts.forEach(function(p,i){if(p.name){var n=normTxt(p.name);(byName[n]=byName[n]||[]).push(i)}});
-  Object.keys(byName).forEach(function(n){var a=byName[n];for(var i=0;i<a.length;i++)for(var j=i+1;j<a.length;j++){var p=pts[a[i]],r=pts[a[j]];if(p.li!==r.li&&hav(p.lat,p.lon,r.lat,r.lon)<ROUTE_SAME_NAME_M)join(a[i],a[j])}});
-  /* nudos y tramos */
+  /* el mismo nombre en vías distintas = la misma estación */
+  var byName={};pts.forEach(function(p,i){if(p.name){var n=normKey(p.name);(byName[n]=byName[n]||[]).push(i)}});
+  Object.keys(byName).forEach(function(n){var a=byName[n];for(var i=0;i<a.length;i++)for(var j=i+1;j<a.length;j++){var p=pts[a[i]],r=pts[a[j]];if(p.ti!==r.ti&&hav(p.lat,p.lon,r.lat,r.lon)<ROUTE_SAME_NAME_M)join(a[i],a[j])}});
+  /* nudos */
   var nodeOf={},nodes=[];
-  pts.forEach(function(p,i){var r=find(i);if(nodeOf[r]==null){nodeOf[r]=nodes.length;nodes.push({names:{},lines:{},pts:[]})}var nd=nodes[nodeOf[r]];p.node=nodeOf[r];nd.pts.push(i);nd.lines[p.li]=1;if(p.name)nd.names[p.name]=(nd.names[p.name]||0)+1});
+  pts.forEach(function(p,i){var r=find(i);if(nodeOf[r]==null){nodeOf[r]=nodes.length;nodes.push({names:{},tracks:{},pts:[]})}var nd=nodes[nodeOf[r]];p.node=nodeOf[r];nd.pts.push(i);nd.tracks[p.ti]=1;if(p.name)nd.names[p.name]=(nd.names[p.name]||0)+1});
+  /* tramos entre nudos seguidos de cada vía, con su ancho */
+  function classOf(T,k0,k1){var lo=Math.min(k0,k1),hi=Math.max(k0,k1),c={};
+    for(var i=0;i<T.p.length-1;i++){var r=T.p[i];if(T.p[i+1][0]<=lo||r[0]>=hi)continue;var a=r[6]||T.dg;if(a)c[a]=1}
+    if(c.M)return 'M';if(c.X||(c.I&&c.U))return 'X';if(c.U)return 'U';if(c.I)return 'I';return T.dg||''}
   var adj=nodes.map(function(){return []});
-  lines.forEach(function(L,li){
-    var a=pts.filter(function(p){return p.li===li}).sort(function(x,y){return x.km-y.km});
-    for(var i=0;i<a.length-1;i++){var u=a[i],v=a[i+1];if(u.node===v.node)continue;var w=v.km-u.km;
-      adj[u.node].push({to:v.node,li:li,k0:u.km,k1:v.km,w:w});adj[v.node].push({to:u.node,li:li,k0:v.km,k1:u.km,w:w})}
+  tracks.forEach(function(T,ti){
+    var a=pts.filter(function(p){return p.ti===ti}).sort(function(x,y){return x.km-y.km});
+    for(var i=0;i<a.length-1;i++){var u=a[i],v=a[i+1];if(u.node===v.node)continue;var w=v.km-u.km,c=classOf(T,u.km,v.km);
+      adj[u.node].push({to:v.node,ti:ti,k0:u.km,k1:v.km,w:w,c:c});adj[v.node].push({to:u.node,ti:ti,k0:v.km,k1:u.km,w:w,c:c});
+      if(c==='X'){nodes[u.node].mixed=1;nodes[v.node].mixed=1}}
   });
-  /* lista de estaciones para elegir */
+  /* cambiadores de ancho: por nombre de estación, por nombre de línea (accesos) o por la lista CHANGERS (a menos de 1,5 km) */
+  nodes.forEach(function(nd){nd.changer=Object.keys(nd.names).some(function(n){return CHANGER_RE.test(n)})});
+  tracks.forEach(function(T){if(CHANGER_RE.test(T.name)){nodes[pts[T.e0].node].changer=true;nodes[pts[T.e1].node].changer=true}});
+  nodes.forEach(function(nd){if(nd.changer)return;var p=pts[nd.pts[0]];nd.changer=CHANGERS.some(function(c){return hav(p.lat,p.lon,c[1],c[2])<1500})});
+  /* lista de estaciones para buscar */
   var list=[],seen={};
   nodes.forEach(function(nd,i){
     var nm=Object.keys(nd.names).sort(function(a,b){return nd.names[b]-nd.names[a]||a.length-b.length})[0];if(!nm)return;
-    var refs=Object.keys(nd.lines).map(function(li){return lines[li].prof.ref||'s/n'}).filter(function(r,ix,ar){return ar.indexOf(r)===ix}).sort();
-    nd.name=nm;var lb=nm;if(seen[normTxt(lb)])lb=nm+' (línea '+refs.join(', ')+')';seen[normTxt(lb)]=1;
-    nd.label=lb;list.push({label:lb,node:i,refs:refs});
+    var refs={},gs={};Object.keys(nd.tracks).forEach(function(ti){var T=tracks[ti];refs[T.ref||'s/n']=1});
+    adj[i].forEach(function(e){if(e.c)gs[e.c==='X'?'I':e.c]=1;if(e.c==='X')gs.U=1});
+    nd.name=nm;var lb=nm;if(seen[normKey(lb)])lb=nm+' (línea '+Object.keys(refs).sort().join(', ')+')';seen[normKey(lb)]=1;
+    nd.label=lb;var k=stationKeys(lb);
+    list.push({label:lb,node:i,refs:Object.keys(refs).sort(),gauges:['I','U','M'].filter(function(g){return gs[g]}),key:k.key,akey:k.akey,toks:k.toks});
   });
   list.sort(function(a,b){return a.label.localeCompare(b.label,'es')});
-  ROUTE_G={sig:sig,lines:lines,pts:pts,nodes:nodes,adj:adj,list:list};
+  ROUTE_G={sig:sig,tracks:tracks,lines:keys,pts:pts,nodes:nodes,adj:adj,list:list};
   return ROUTE_G;
 }
 function routeStation(G,text){
-  text=String(text||'').trim();if(!text)return null;var n=normTxt(text),i;
-  for(i=0;i<G.list.length;i++)if(G.list[i].label===text)return G.list[i];
-  for(i=0;i<G.list.length;i++)if(normTxt(G.list[i].label)===n)return G.list[i];
-  /* sin coincidencia exacta: primero la que empieza así, luego la que contiene esas palabras; si hay varias, la de nombre más corto */
-  function pick(f){var h=G.list.filter(f).sort(function(a,b){return a.label.length-b.label.length});return h[0]||null}
-  return pick(function(s){return normTxt(s.label).indexOf(n)===0})||pick(function(s){return (' '+normTxt(s.label)+' ').indexOf(' '+n+' ')>=0})||pick(function(s){return normTxt(s.label).indexOf(n)>=0});
+  text=String(text||'').trim();if(!text)return null;
+  for(var i=0;i<G.list.length;i++)if(G.list[i].label===text)return G.list[i];
+  return searchStations(G,text,1)[0]||null;
 }
-function routePath(G,from,to){
-  /* estados = (nudo, línea por la que se llega); cambiar de línea suma ROUTE_CHANGE_KM */
-  var NL=G.lines.length+1,dist={},prev={},h=new MinHeap(),s0=from*NL+G.lines.length;
-  dist[s0]=0;h.push(0,s0);var goal=-1;
-  while(h.a.length){var x=h.pop(),d=x[0],s=x[1];if(d>dist[s])continue;var u=Math.floor(s/NL),cl=s%NL;
+/* Camino más corto entre dos nudos.
+   o.gauge: 'any' | 'I' | 'U' | 'M'; o.startG: ancho con el que se llega (tramo anterior); o.avoid: {ref: factor} */
+var GIX={'*':0,I:1,U:2,M:3},GCH=['*','I','U','M'];
+function routePath(G,from,to,o){
+  o=o||{};var NT=G.tracks.length+1,NONE=G.tracks.length,dist={},prev={},h=new MinHeap();
+  var g0=o.gauge&&o.gauge!=='any'?o.gauge:(o.startG||'*'),lock=o.gauge&&o.gauge!=='any';
+  var s0=(from*NT+NONE)*4+GIX[g0];dist[s0]=0;h.push(0,s0);var goal=-1;
+  while(h.a.length){var x=h.pop(),d=x[0],s=x[1];if(d>dist[s])continue;
+    var g=GCH[s%4],rest=Math.floor(s/4),u=Math.floor(rest/NT),ct=rest%NT;
     if(u===to){goal=s;break}
-    G.adj[u].forEach(function(e){var ns=e.to*NL+e.li,nd=d+e.w+(cl!==G.lines.length&&cl!==e.li?ROUTE_CHANGE_KM:0);
-      if(dist[ns]==null||nd<dist[ns]){dist[ns]=nd;prev[ns]={s:s,e:e};h.push(nd,ns)}});
+    var nd=G.nodes[u],E=G.adj[u];
+    for(var i=0;i<E.length;i++){var e=E[i],c=e.c,ng=g,extra=0;
+      if(c==='M'){if(g!=='*'&&g!=='M')continue;ng='M'}
+      else if(c==='U'||c==='I'){if(g==='M')continue;if(g!=='*'&&g!==c){if(lock||!(nd.changer||nd.mixed))continue;extra+=ROUTE_GAUGE_KM}ng=c}
+      else if(lock&&g!==o.gauge)continue;   /* sin dato o tercer carril: sigue el ancho que se lleva */
+      var T=G.tracks[e.ti];
+      if(ct!==NONE&&ct!==e.ti){var CT=G.tracks[ct];extra+=CT.ref===T.ref?0.5:ROUTE_CHANGE_KM}
+      var w=e.w*((o.avoid&&o.avoid[T.ref])||1);
+      var ns=(e.to*NT+e.ti)*4+GIX[ng],ndist=d+w+extra;
+      if(dist[ns]==null||ndist<dist[ns]){dist[ns]=ndist;prev[ns]={s:s,e:e};h.push(ndist,ns)}
+    }
   }
   if(goal<0)return null;
-  var edges=[];for(var c=goal;prev[c];c=prev[c].s)edges.unshift(prev[c].e);
-  /* tramos seguidos de la misma línea y el mismo sentido = una sola etapa */
-  var legs=[];edges.forEach(function(e){var g=legs[legs.length-1];if(g&&g.li===e.li&&(g.k1-g.k0>=0)===(e.k1-e.k0>=0)&&Math.abs(g.k1-e.k0)<1e-6)g.k1=e.k1;else legs.push({li:e.li,k0:e.k0,k1:e.k1})});
-  return legs.filter(function(g){return Math.abs(g.k1-g.k0)>=0.05});
+  var edges=[];for(var c2=goal;prev[c2];c2=prev[c2].s)edges.unshift(prev[c2].e);
+  var legs=[];edges.forEach(function(e){var g=legs[legs.length-1];if(g&&g.ti===e.ti&&(g.k1-g.k0>=0)===(e.k1-e.k0>=0)&&Math.abs(g.k1-e.k0)<1e-6)g.k1=e.k1;else legs.push({ti:e.ti,k0:e.k0,k1:e.k1})});
+  return {legs:legs.filter(function(g){return Math.abs(g.k1-g.k0)>=0.05}),endG:GCH[goal%4]};
 }
-function sliceRows(P,a,b){
+/* Ruta por varios puntos (origen, estaciones de paso, destino) */
+function routeChain(G,nodesSeq,o){
+  var legs=[],g=null;
+  for(var i=0;i<nodesSeq.length-1;i++){
+    if(nodesSeq[i]===nodesSeq[i+1])continue;
+    var r=routePath(G,nodesSeq[i],nodesSeq[i+1],{gauge:o.gauge,avoid:o.avoid,startG:g&&g!=='*'?g:null});
+    if(!r)return null;legs=legs.concat(r.legs);g=r.endG;
+  }
+  return legs.length?legs:null;
+}
+function sliceRows(P,a,b,dg){
   /* filas de P entre los km a y b (a<b), con un punto interpolado en cada extremo; km desde 0 */
-  function at(k){for(var i=0;i<P.length-1;i++){if(P[i+1][0]>=k){var t=(k-P[i][0])/((P[i+1][0]-P[i][0])||1);return [k,P[i][1]+t*(P[i+1][1]-P[i][1]),P[i][2]+t*(P[i+1][2]-P[i][2]),P[i][3]+t*(P[i+1][3]-P[i][3]),P[i][4]||'',P[i][5]||0]}}var z=P[P.length-1];return [k,z[1],z[2],z[3],'',0]}
+  function at(k){for(var i=0;i<P.length-1;i++){if(P[i+1][0]>=k){var t=(k-P[i][0])/((P[i+1][0]-P[i][0])||1);return [k,P[i][1]+t*(P[i+1][1]-P[i][1]),P[i][2]+t*(P[i+1][2]-P[i][2]),P[i][3]+t*(P[i+1][3]-P[i][3]),P[i][4]||'',P[i][5]||0,P[i][6]||'']}}var z=P[P.length-1];return [k,z[1],z[2],z[3],'',0,z[6]||'']}
   var out=[at(a)];P.forEach(function(r){if(r[0]>a+1e-4&&r[0]<b-1e-4)out.push(r.slice())});out.push(at(b));
-  return out.map(function(r){return [+(r[0]-a).toFixed(3),Math.round(r[1]),+(+r[2]).toFixed(5),+(+r[3]).toFixed(5),r[4]||'',r[5]||0]});
+  return out.map(function(r){return [+(r[0]-a).toFixed(3),Math.round(r[1]),+(+r[2]).toFixed(5),+(+r[3]).toFixed(5),r[4]||'',r[5]||0,r[6]||dg||'']});
 }
-function routeProfile(G,legs,nameA,nameB){
+function routeProfile(G,legs,names){
   var P=[],ST=[],off=0,info=[];
   legs.forEach(function(g,ix){
-    var L=G.lines[g.li].prof,lo=Math.min(g.k0,g.k1),hi=Math.max(g.k0,g.k1),len=hi-lo,rows=sliceRows(L.p,lo,hi),rev=g.k1<g.k0;
+    var T=G.tracks[g.ti],lo=Math.min(g.k0,g.k1),hi=Math.max(g.k0,g.k1),len=hi-lo,rows=sliceRows(T.p,lo,hi,T.dg),rev=g.k1<g.k0;
     if(rev)rows=reverseRows(rows,len);
-    rows.forEach(function(r,i){if(ix>0&&i===0)return;r[0]=+(r[0]+off).toFixed(3);P.push(r)});
+    var i0=P.length;rows.forEach(function(r,i){if(ix>0&&i===0)return;r[0]=+(r[0]+off).toFixed(3);P.push(r)});
     if(rows.length)P[P.length-1][4]='';
-    (L.st||[]).forEach(function(s){if(s[1]<lo-0.05||s[1]>hi+0.05)return;var k=+((rev?hi-s[1]:s[1]-lo)+off).toFixed(3);
-      if(ST.some(function(q){return Math.abs(q[1]-k)<0.4||(normTxt(q[0])===normTxt(s[0])&&Math.abs(q[1]-k)<3)}))return;
+    T.st.forEach(function(s){if(s[1]<lo-0.05||s[1]>hi+0.05)return;var k=+((rev?hi-s[1]:s[1]-lo)+off).toFixed(3);
+      if(ST.some(function(q){return Math.abs(q[1]-k)<0.4||(normKey(q[0])===normKey(s[0])&&Math.abs(q[1]-k)<3)}))return;
       ST.push([s[0],k,s[2],s[3],s[4],s[5]==null?null:s[5]])});
+    var gs=gaugeSummary(P.slice(Math.max(0,i0-1)).map(function(r){return {distKm:r[0],a:r[6]}}));
     var last=info[info.length-1];
-    if(last&&last.ref===(L.ref||'')&&last.name===(L.name||''))last.km1=+(off+len).toFixed(1);   /* misma línea mapeada dos veces */
-    else info.push({ref:L.ref||'',name:L.name||'',km0:+off.toFixed(1),km1:+(off+len).toFixed(1)});
+    if(last&&last.ref===T.ref&&last.name===T.name)last.km1=+(off+len).toFixed(1);   /* misma línea: una sola etapa */
+    else info.push({ref:T.ref,name:T.name+(T.branch?' (ramal)':''),km0:+off.toFixed(1),km1:+(off+len).toFixed(1),ancho:gs});
     off+=len;
   });
   ST.sort(function(a,b){return a[1]-b[1]});
-  /* la altitud de cada estación sale del perfil unido */
   ST.forEach(function(s){var b=0,bk=1e12;for(var k=0;k<P.length;k++){var dk=Math.abs(P[k][0]-s[1]);if(dk<bk){bk=dk;b=k}}s[2]=P[b][1]});
-  return checkProfile({id:null,ref:'',name:nameA+' → '+nameB,ruta:true,km:off,fix:2,ajustados:0,p:P,st:ST,legs:info});
+  return checkProfile({id:null,ref:'',name:names.join(' → '),ruta:true,km:off,fix:2,ajustados:0,p:P,st:ST,legs:info});
+}
+/* Varias opciones: la más corta con el ancho elegido y, si se puede cualquier ancho, solo UIC, solo ibérico y otra que evita las líneas de la primera */
+function routeOptions(G,seq,gauge){
+  var tries=[{gauge:gauge}];
+  if(gauge==='any')tries.push({gauge:'U'},{gauge:'I'},{gauge:'any',avoidFirst:true});
+  var out=[],sigs={};
+  tries.forEach(function(t){
+    var o={gauge:t.gauge};
+    if(t.avoidFirst){if(!out.length)return;o.avoid={};out[0].legs.forEach(function(l){o.avoid[G.tracks[l.ti].ref]=1.8})}
+    var legs=routeChain(G,seq,o);if(!legs)return;
+    var km=legs.reduce(function(a,g){return a+Math.abs(g.k1-g.k0)},0);if(out.length&&km>out[0].km*1.5)return;
+    var sig=legs.map(function(g){return G.tracks[g.ti].ref}).filter(function(r,i,a){return i===0||a[i-1]!==r}).join('>');
+    if(sigs[sig])return;
+    /* km por línea; si comparte más del 85 % con una opción ya puesta, no es otra opción */
+    var by={};legs.forEach(function(g){var r=G.tracks[g.ti].ref;by[r]=(by[r]||0)+Math.abs(g.k1-g.k0)});
+    if(out.some(function(o){var sh=0;for(var r in by)sh+=Math.min(by[r],o.by[r]||0);return sh>0.85*Math.min(km,o.km)}))return;
+    sigs[sig]=1;out.push({legs:legs,km:km,by:by});
+  });
+  out.forEach(function(r){r.prof=null});
+  return out.slice(0,3);
 }
 
 /* ---------- Pantalla del modo ruta ---------- */
@@ -756,29 +984,85 @@ function setLineUi(m){
   if(r){fillStationList();var a=document.getElementById('rtA');if(!a.value)a.focus()}
 }
 function fillStationList(){
-  var dl=document.getElementById('stList');if(!dl)return;var G=buildRouteGraph();
-  if(dl.getAttribute('data-sig')===G.sig)return;dl.setAttribute('data-sig',G.sig);
-  dl.innerHTML=G.list.map(function(s){return '<option value="'+escAttr(s.label)+'" label="'+escAttr('Línea '+s.refs.join(' · '))+'"></option>'}).join('');
-  var n=document.getElementById('rtN');if(n)n.textContent=G.list.length?G.list.length+' estaciones en '+G.lines.length+' líneas':'';
+  var G=buildRouteGraph(),n=document.getElementById('rtN');
+  if(n)n.textContent=G.list.length?G.list.length+' estaciones':'';
 }
-function swapRoute(){var a=document.getElementById('rtA'),b=document.getElementById('rtB'),t=a.value;a.value=b.value;b.value=t;if(a.value&&b.value&&lineMode&&curTitle.indexOf('Ruta')===0)routeProfileUi()}
+function routeInputs(){return [document.getElementById('rtA')].concat([].slice.call(document.querySelectorAll('#rtVias .rt-via'))).concat([document.getElementById('rtB')])}
+function addVia(val){
+  var box=document.getElementById('rtVias');if(box.children.length>=ROUTE_MAX_VIA)return;
+  var l=document.createElement('label');l.className='rt-f via';l.title='Estación de paso';
+  l.innerHTML='<input class="line-in rt-via" placeholder="Pasando por" autocomplete="off" /><button type="button" class="rt-x" title="Quitar" aria-label="Quitar estación de paso">×</button>';
+  box.appendChild(l);var inp=l.querySelector('input');if(val)inp.value=val;acBind(inp);
+  l.querySelector('.rt-x').onclick=function(){l.remove();updViaBtn()};
+  updViaBtn();if(!val)inp.focus();
+}
+function updViaBtn(){var b=document.getElementById('rtAdd');if(b)b.disabled=document.getElementById('rtVias').children.length>=ROUTE_MAX_VIA}
+function swapRoute(){
+  var ins=routeInputs(),vals=ins.map(function(i){return i.value}).reverse();ins.forEach(function(i,k){i.value=vals[k]});
+  if(vals[0]&&vals[vals.length-1]&&lineMode&&curTitle.indexOf('Ruta')===0)routeProfileUi();
+}
 function routeProfileUi(){
-  var G=buildRouteGraph(),a=document.getElementById('rtA'),b=document.getElementById('rtB');
+  acClose();
+  var G=buildRouteGraph(),ins=routeInputs(),gauge=(document.getElementById('rtG')||{}).value||'any';
   if(!G.lines.length){setAltitudeError('Todavía no hay líneas calculadas. La ruta usa el fichero precalculado y las líneas que calcules en esta sesión.');return}
-  var A=routeStation(G,a.value),B=routeStation(G,b.value);
-  if(!A){setAltitudeError(a.value.trim()?'No encuentro la estación de origen «'+a.value.trim()+'». Elige una de la lista.':'Escribe la estación de origen.');a.focus();return}
-  if(!B){setAltitudeError(b.value.trim()?'No encuentro la estación de destino «'+b.value.trim()+'». Elige una de la lista.':'Escribe la estación de destino.');b.focus();return}
-  a.value=A.label;b.value=B.label;
-  if(A.node===B.node){setAltitudeError('El origen y el destino son la misma estación.');return}
-  var legs=routePath(G,A.node,B.node);
-  if(!legs||!legs.length){setAltitudeError('No hay vía entre '+A.label+' y '+B.label+' con las líneas calculadas. Puede faltar una línea de enlace en el fichero precalculado.');return}
-  showLineProfile(routeProfile(G,legs,A.label,B.label));
+  var seq=[],names=[];
+  for(var i=0;i<ins.length;i++){
+    var inp=ins[i],v=inp.value.trim(),isVia=i>0&&i<ins.length-1;
+    if(!v){if(isVia)continue;setAltitudeError(i===0?'Escribe la estación de origen.':'Escribe la estación de destino.');inp.focus();return}
+    var S=routeStation(G,v);
+    if(!S){setAltitudeError('No encuentro la estación «'+v+'». Elige una de la lista.');inp.focus();return}
+    inp.value=S.label;seq.push(S.node);names.push(S.label);
+  }
+  if(seq[0]===seq[seq.length-1]&&seq.length===2){setAltitudeError('El origen y el destino son la misma estación.');return}
+  var opts=routeOptions(G,seq,gauge);
+  if(!opts.length){setAltitudeError('No hay vía entre '+names[0]+' y '+names[names.length-1]+(gauge!=='any'?' con ancho '+GAUGE_SHORT[gauge]:'')+' con las líneas calculadas. Puede faltar una línea de enlace en el fichero precalculado.');return}
+  opts.forEach(function(o){o.prof=routeProfile(G,o.legs,names)});
+  ROUTE_OPTS=opts;showLineProfile(opts[0].prof);
 }
+function pickRouteOpt(i){if(ROUTE_OPTS[i])showLineProfile(ROUTE_OPTS[i].prof)}
 function setRouteLegs(prof){
-  var ra=document.getElementById('rsA');if(!ra||!prof.legs)return;var d=document.createElement('div');d.className='legs';
-  d.innerHTML='<span class="legs-t">Recorrido</span>'+prof.legs.map(function(g){return '<span class="leg" title="'+escAttr(g.name)+'"><b>'+escH(g.ref?'Línea '+g.ref:'Línea s/n')+'</b> km '+g.km0.toFixed(1).replace('.',',')+' – '+g.km1.toFixed(1).replace('.',',')+'</span>'}).join('<span class="leg-arrow">→</span>');
-  ra.insertBefore(d,ra.firstChild);
+  var ra=document.getElementById('rsA');if(!ra||!prof.legs)return;
+  var box=document.createElement('div');box.className='route-box';
+  var html='';
+  if(ROUTE_OPTS.length>1&&ROUTE_OPTS.some(function(o){return o.prof===prof})){
+    html+='<div class="legs-t">Recorridos posibles</div><div class="ropts">'+ROUTE_OPTS.map(function(o,i){
+      var P=o.prof,refs=P.legs.map(function(l){return l.ref||'s/n'}).filter(function(r,k,a){return k===0||a[k-1]!==r}),g=gaugeSummary(P.p.map(function(r){return {distKm:r[0],a:r[6]}}));
+      return '<button type="button" class="ropt'+(P===prof?' on':'')+'" onclick="pickRouteOpt('+i+')"><span class="ropt-h">'+(i===0?'Más corto':'Opción '+(i+1))+'<b>'+P.km.toFixed(1).replace('.',',')+' km</b></span><span class="ropt-l">Línea '+escH(refs.join(' → '))+'</span>'+(g?'<span class="ropt-g">'+escH(g)+'</span>':'')+'</button>'}).join('')+'</div>';
+  }
+  html+='<div class="legs"><span class="legs-t">Recorrido</span>'+prof.legs.map(function(g){return '<span class="leg" title="'+escAttr(g.name)+'"><b>'+escH(g.ref?'Línea '+g.ref:'Línea s/n')+'</b> km '+g.km0.toFixed(1).replace('.',',')+' – '+g.km1.toFixed(1).replace('.',',')+(g.ancho?' · '+escH(g.ancho):'')+'</span>'}).join('<span class="leg-arrow">→</span>')+'</div>';
+  box.innerHTML=html;ra.insertBefore(box,ra.firstChild);
 }
+/* ---- Lista de sugerencias propia (la del navegador exige el nombre exacto, con tildes) ---- */
+var AC={inp:null,items:[],ix:-1};
+function acBox(){var b=document.getElementById('acBox');if(!b){b=document.createElement('div');b.id='acBox';b.className='ac-box';b.setAttribute('role','listbox');b.hidden=true;document.body.appendChild(b)}return b}
+function acBind(inp){
+  inp.addEventListener('input',function(){acOpen(inp)});
+  inp.addEventListener('focus',function(){if(inp.value.trim())acOpen(inp)});
+  inp.addEventListener('blur',function(){setTimeout(function(){if(AC.inp===inp)acClose()},150)});
+  inp.addEventListener('keydown',function(ev){acKey(ev,inp)});
+}
+function acOpen(inp){
+  var b=acBox(),G=buildRouteGraph(),q=inp.value;AC.inp=inp;AC.items=searchStations(G,q,12);AC.ix=AC.items.length?0:-1;
+  if(!q.trim()){acClose();return}
+  if(!AC.items.length){b.innerHTML='<div class="ac-empty">Sin estaciones con «'+escH(q)+'»</div>'}
+  else b.innerHTML=AC.items.map(function(s,i){return '<div class="ac-it'+(i===AC.ix?' on':'')+'" role="option" data-i="'+i+'"><span class="ac-n">'+escH(s.label)+'</span><span class="ac-m">Línea '+escH(s.refs.join(' · '))+(s.gauges.length?' · '+s.gauges.map(function(g){return GAUGE_SHORT[g]}).join(', '):'')+'</span></div>'}).join('');
+  var r=inp.getBoundingClientRect();b.style.left=Math.max(8,Math.min(r.left,window.innerWidth-300))+'px';b.style.top=(r.bottom+4)+'px';b.style.minWidth=Math.max(r.width,260)+'px';b.hidden=false;
+  [].forEach.call(b.querySelectorAll('.ac-it'),function(el){el.onmousedown=function(ev){ev.preventDefault();acPick(+el.getAttribute('data-i'))}});
+}
+function acClose(){var b=document.getElementById('acBox');if(b)b.hidden=true;AC.inp=null}
+function acPick(i){
+  var s=AC.items[i],inp=AC.inp;if(!s||!inp)return;inp.value=s.label;acClose();
+  var ins=routeInputs(),k=ins.indexOf(inp);if(k>=0&&k<ins.length-1&&!ins[k+1].value)ins[k+1].focus();
+}
+function acKey(ev,inp){
+  var b=document.getElementById('acBox'),open=b&&!b.hidden&&AC.inp===inp;
+  if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){if(!open){acOpen(inp);return}ev.preventDefault();var n=AC.items.length;if(!n)return;AC.ix=(AC.ix+(ev.key==='ArrowDown'?1:n-1))%n;[].forEach.call(b.querySelectorAll('.ac-it'),function(el,i){el.classList.toggle('on',i===AC.ix);if(i===AC.ix)el.scrollIntoView({block:'nearest'})})}
+  else if(ev.key==='Enter'){ev.preventDefault();if(open&&AC.ix>=0){acPick(AC.ix)}else if(inp.id==='rtB'||(inp.value&&routeInputs().every(function(x,i,a){return x.value||(i>0&&i<a.length-1)})))routeProfileUi();else{var ins=routeInputs(),k=ins.indexOf(inp);if(k<ins.length-1)ins[k+1].focus()}}
+  else if(ev.key==='Escape'){acClose()}
+}
+function initRouteUi(){var a=document.getElementById('rtA'),b=document.getElementById('rtB');if(!a||!b||!a.addEventListener)return;acBind(a);acBind(b);window.addEventListener('resize',acClose);document.addEventListener('scroll',function(e){if(AC.inp&&e.target!==acBox())acClose()},true)}
+
+initRouteUi();
 
 /* ---------- Fichero precalculado (perfiles-adif.json junto a la web) ---------- */
 function loadPrecalc(){
@@ -797,30 +1081,75 @@ function showPrepPanel(){
   ra.innerHTML='<div class="sec-t">🛠️ Preparar todas las líneas ADIF</div><div class="okbox" style="margin-bottom:10px">Calcula el perfil de cada línea y lo guarda en este navegador. El servicio gratuito de altitudes limita los puntos por hora y por día: si se satura, el proceso espera y sigue solo. Puedes cerrar y volver otro día: continúa donde lo dejó.<br><br>Cada línea se comprueba con la realidad: longitud frente al catálogo oficial de ADIF, altitud de las estaciones frente a OpenStreetMap y pendiente máxima.<br><br>Al terminar, pulsa «Descargar fichero». Se descargan <b>perfiles-adif.json</b> (súbelo a Netlify junto a la web) y <b>comprobacion-lineas.csv</b> (informe).</div><div class="action-grid"><button class="ab high" id="prepGo" onclick="prepRun()">▶ Empezar / continuar</button><button class="ab med" onclick="prepDownload()">📥 Descargar fichero</button></div><div id="prepState" style="font-size:11px;margin-top:10px;line-height:1.6"></div><div id="prepLog" style="font-size:10px;color:#8896a7;margin-top:8px;max-height:280px;overflow:auto;line-height:1.5"></div>';
   prepRefresh();
 }
-function prepRefresh(){return prepAll().then(function(all){var n=0;for(var k in all)if(all[k]&&!all[k].error)n++;var el=document.getElementById('prepState');if(el)el.innerHTML='<b>'+n+'</b> de <b>'+LINE_INDEX.length+'</b> líneas preparadas.';return all})}
+/* Tareas de preparación:
+   - «calcular»: líneas sin perfil (de OSM o del catálogo oficial que faltan en OSM);
+   - «completar»: líneas con perfil pero sin ancho de vía ni ramales.
+   Orden: primero las que pasan por los nudos (Madrid, Barcelona, Valencia, Bilbao, Sevilla), luego por número. */
+var PREP_NODES=[['Madrid',40.4168,-3.7038],['Barcelona',41.3851,2.1734],['València',39.4699,-0.3763],['Bilbao',43.263,-2.935],['Sevilla',37.3891,-5.9845]],PREP_NODE_KM=35;
+function nearNode(pts){var best=1e9;for(var i=0;i<pts.length;i+=Math.max(1,Math.floor(pts.length/400)))PREP_NODES.forEach(function(n){var d=hav(pts[i][0],pts[i][1],n[1],n[2]);if(d<best)best=d});return best/1000}
+function refKey(r){r=String(r||'').replace(/^0+/,'');return /^\d+$/.test(r)?('00'+r).slice(-3):String(r)}
+/* posición aproximada de una línea que aún no tiene perfil (unas pocas vías con su número) */
+function probeLine(ref){
+  var ck='perfiles_sonda_'+ref;try{var c=JSON.parse(localStorage.getItem(ck)||'null');if(c)return Promise.resolve(c)}catch(e){}
+  var num=ref.replace(/^0+/,'');
+  return opQuery('[out:json][timeout:60];(way["ref"="'+ref+'"]('+SPAIN_BBOX+');'+(num!==ref?'way["ref"="'+num+'"]('+SPAIN_BBOX+');':'')+');out center 40;').then(function(j){
+    var p=(j.elements||[]).filter(function(e){return e.center&&!excludedNet(e.tags)}).map(function(e){return [e.center.lat,e.center.lon]});
+    try{localStorage.setItem(ck,JSON.stringify(p))}catch(e){}return p;
+  }).catch(function(){return []});
+}
+function prepTasks(all){
+  var tasks=[],haveRef={};
+  LINE_INDEX.forEach(function(l){haveRef[refKey(l.ref)]=1;var p=all[l.id]||(PRE&&PRE.lines&&PRE.lines[l.id]);
+    if(!p||p.error)tasks.push({kind:'calc',key:l.id,line:l,pts:null});
+    else if(!p.anchos)tasks.push({kind:'enr',key:l.id,line:l,pts:p.p.map(function(r){return [r[2],r[3]]})});
+  });
+  Object.keys(OFI_KM).forEach(function(r){if(haveRef[r])return;var k='ref'+r,p=all[k];
+    if(!p||p.error)tasks.push({kind:'calc',key:k,line:{id:k,ref:r,name:''},pts:null,probe:true});
+    else if(!p.anchos)tasks.push({kind:'enr',key:k,line:{id:k,ref:r,name:p.name},pts:p.p.map(function(r2){return [r2[2],r2[3]]})});
+  });
+  return tasks;
+}
+function prepOrder(tasks){
+  /* sondas para las líneas sin geometría (una consulta ligera cada una) */
+  var todo=tasks.filter(function(t){return !t.pts}),i=0;
+  function next(){if(i>=todo.length)return Promise.resolve();var t=todo[i++];setPrepState('Ordenando tareas: '+i+'/'+todo.length+' (línea '+t.line.ref+')');return probeLine(refKey(t.line.ref)).then(function(p){t.pts=p}).then(next)}
+  return next().then(function(){
+    tasks.forEach(function(t){t.near=t.pts&&t.pts.length?nearNode(t.pts)<=PREP_NODE_KM:false});
+    tasks.sort(function(a,b){return (b.near-a.near)||refKey(a.line.ref).localeCompare(refKey(b.line.ref))});
+    return tasks;
+  });
+}
+function setPrepState(h){var el=document.getElementById('prepState');if(el)el.innerHTML=h}
+function prepRefresh(){return prepAll().then(function(all){var t=prepTasks(all),n=0;for(var k in all)if(all[k]&&!all[k].error)n++;
+  setPrepState('<b>'+n+'</b> líneas preparadas · quedan <b>'+t.filter(function(x){return x.kind==='calc'}).length+'</b> por calcular y <b>'+t.filter(function(x){return x.kind==='enr'}).length+'</b> por completar (ancho y ramales).');return all})}
 function prepLog(msg){var el=document.getElementById('prepLog');if(!el)return;var d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('es-ES')+' · '+msg;el.insertBefore(d,el.firstChild)}
 function prepRun(){
   if(prepRunning)return;prepRunning=true;var btn=document.getElementById('prepGo');if(btn)btn.disabled=true;
-  var i=0;
-  function next(){
-    if(i>=LINE_INDEX.length){prepRunning=false;if(btn)btn.disabled=false;prepLog('Terminado. Pulsa «Descargar fichero».');prepRefresh();return}
-    var line=LINE_INDEX[i++];
-    prepGet(line.id).then(function(have){
-      if(have&&!have.error)return next();
-      prepLog('Calculando '+lineLabel(line)+'…');
-      computeLineProfile(line,{step:500,waitOn429:true,onProg:function(p,m){var el=document.getElementById('prepState');if(el)el.innerHTML='Línea '+i+'/'+LINE_INDEX.length+': <b>'+escH(lineLabel(line))+'</b><br>'+escH(m)}})
-        .then(function(prof){return prepPut(line.id,prof).then(function(){prepLog((prof.chk&&prof.chk.estado!=='ok'?'⚠ ':'✔ ')+lineLabel(line)+' ('+prof.km.toFixed(1)+' km, '+prof.st.length+' estaciones)'+(prof.chk&&prof.chk.estado!=='ok'?' · revisar: '+prof.chk.motivos.join('; '):' · cuadra'))})})
-        .catch(function(e){prepLog('✘ '+lineLabel(line)+': '+((e&&e.message)||'error'));return prepPut(line.id,{error:String((e&&e.message)||'error')})})
+  prepAll().then(function(all){
+    /* las líneas del fichero precalculado que no están en este navegador se copian antes de completarlas */
+    var cp=[];if(PRE&&PRE.lines)Object.keys(PRE.lines).forEach(function(k){if(!all[k]||all[k].error){all[k]=PRE.lines[k];cp.push(prepPut(/^\d+$/.test(k)?+k:k,PRE.lines[k]))}});
+    return Promise.all(cp).then(function(){return prepOrder(prepTasks(all))});
+  }).then(function(tasks){
+    prepLog('Tareas: '+tasks.length+' ('+tasks.filter(function(t){return t.near}).length+' en nudos).');
+    var i=0;
+    function next(){
+      if(i>=tasks.length){prepRunning=false;if(btn)btn.disabled=false;prepLog('Terminado. Pulsa «Descargar fichero».');prepRefresh();return}
+      var t=tasks[i++],line=t.line,lbl=(t.kind==='enr'?'Completando ':'Calculando ')+lineLabel(line);
+      prepLog(lbl+'…');
+      var o={step:500,waitOn429:true,onProg:function(p,m){setPrepState('Tarea '+i+'/'+tasks.length+(t.near?' · nudo':'')+': <b>'+escH(lbl)+'</b><br>'+escH(m))}};
+      var job=t.kind==='enr'?prepGet(t.key).then(function(p){return enrichLineProfile(p,line,o)}):computeLineProfile(line,o);
+      job.then(function(prof){return prepPut(t.key,prof).then(function(){prepLog((prof.chk&&prof.chk.estado!=='ok'?'⚠ ':'✔ ')+lineLabel({ref:prof.ref,name:prof.name})+' ('+prof.km.toFixed(1)+' km, '+prof.st.length+' estaciones, '+((prof.ramales||[]).length)+' ramales)'+(prof.chk&&prof.chk.estado!=='ok'?' · revisar: '+prof.chk.motivos.join('; '):''))})})
+        .catch(function(e){prepLog('✘ '+lineLabel(line)+': '+((e&&e.message)||'error'));if(t.kind==='calc')return prepPut(t.key,{error:String((e&&e.message)||'error')})})
         .then(function(){activeTimeouts.push(setTimeout(next,1500))});
-    });
-  }
-  next();
+    }
+    next();
+  }).catch(function(e){prepRunning=false;if(btn)btn.disabled=false;prepLog('✘ '+((e&&e.message)||e))});
 }
 function prepDownload(){
   prepAll().then(function(all){
     var lines={},n=0;for(var k in all){if(all[k]&&!all[k].error){repairProfile(all[k]);if(!all[k].chk)checkProfile(all[k]);lines[k]=all[k];n++}}
     if(!n){alert('Todavía no hay líneas preparadas.');return}
-    var blob=new Blob([JSON.stringify({version:2,generado:new Date().toISOString(),fuente:'OpenStreetMap (ODbL) + Copernicus DEM GLO-90 vía Open-Meteo',lines:lines})],{type:'application/json'});
+    var blob=new Blob([JSON.stringify({version:3,generado:new Date().toISOString(),fuente:'OpenStreetMap (ODbL) + Copernicus DEM GLO-90 vía Open-Meteo',lines:lines})],{type:'application/json'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='perfiles-adif.json';document.body.appendChild(a);a.click();document.body.removeChild(a);
     prepReport(all);
   });
@@ -830,8 +1159,8 @@ function prepDownload(){
 function prepReport(all){
   var q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},csv='\uFEFF';
   csv+='linea;nombre;km_perfil;km_oficial;dif_pct;estaciones;estaciones_con_altitud_osm;error_medio_altitud_m;error_max_altitud_m;estacion_error_max;pendiente_max_permil;km_pendiente_max;puntos_ajustados_tope;estado;motivos\n';
-  LINE_INDEX.forEach(function(l){
-    var p=all[l.id];if(!p)return;
+  Object.keys(all).map(function(k){var p=all[k]||{},l=LINE_INDEX.find(function(x){return String(x.id)===String(k)});return {k:k,ref:(l&&l.ref)||p.ref||String(k).replace(/^ref/,''),name:(l&&l.name)||p.name||''}}).sort(function(a,b){return refKey(a.ref).localeCompare(refKey(b.ref))}).forEach(function(l){
+    var p=all[l.k];if(!p)return;
     if(p.error){csv+=[q(l.ref),q(l.name),'','','','','','','','','','','','error',q(p.error)].join(';')+'\n';return}
     var c=p.chk||{};
     csv+=[q(l.ref),q(l.name),p.km.toFixed(1),c.ofiKm||'',c.difPct!=null?c.difPct:'',p.st.length,c.eleN||0,c.eleMed!=null?c.eleMed:'',c.eleMax!=null?c.eleMax:'',q(c.eleMaxSt||''),c.pendMax,c.pendKm,c.ajustados||0,c.estado,q((c.motivos||[]).join('; '))].join(';')+'\n';
