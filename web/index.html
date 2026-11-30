@@ -1092,7 +1092,7 @@ function refKey(r){r=String(r||'').replace(/^0+/,'');return /^\d+$/.test(r)?('00
 function prepTasks(all){
   var tasks=[],haveRef={};
   LINE_INDEX.forEach(function(l){haveRef[refKey(l.ref)]=1;var p=all[l.id]||(PRE&&PRE.lines&&PRE.lines[l.id]);
-    if(!p||p.error)tasks.push({kind:'calc',key:l.id,line:l,pts:null});
+    if(!p||p.error)tasks.push({kind:'calc',key:l.id,line:l,pts:null});   /* también las que dieron error: se reintentan */
     else if(!p.anchos)tasks.push({kind:'enr',key:l.id,line:l,pts:p.p.map(function(r){return [r[2],r[3]]})});
   });
   Object.keys(OFI_KM).forEach(function(r){if(haveRef[r])return;var k='ref'+r,p=all[k];
@@ -1112,8 +1112,9 @@ function setPrepState(h){var el=document.getElementById('prepState');if(el)el.in
 function prepRefresh(){return prepAll().then(function(all){var t=prepTasks(all),n=0;for(var k in all)if(all[k]&&!all[k].error)n++;
   setPrepState('<b>'+n+'</b> líneas preparadas · quedan <b>'+t.filter(function(x){return x.kind==='calc'}).length+'</b> por calcular y <b>'+t.filter(function(x){return x.kind==='enr'}).length+'</b> por completar (ancho y ramales).');return all})}
 function prepLog(msg){var el=document.getElementById('prepLog');if(!el)return;var d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('es-ES')+' · '+msg;el.insertBefore(d,el.firstChild)}
+var PREP_ROUND=0,PREP_ROUNDS=8,PREP_RETRY_MIN=15,PREP_OSM_PAUSE_MIN=5;
 function prepRun(){
-  if(prepRunning)return;prepRunning=true;var btn=document.getElementById('prepGo');if(btn)btn.disabled=true;
+  if(prepRunning)return;prepRunning=true;var btn=document.getElementById('prepGo');if(btn)btn.disabled=true;var fails=0;
   prepAll().then(function(all){
     /* las líneas del fichero precalculado que no están en este navegador se copian antes de completarlas */
     var cp=[];if(PRE&&PRE.lines)Object.keys(PRE.lines).forEach(function(k){if(!all[k]||all[k].error){all[k]=PRE.lines[k];cp.push(prepPut(/^\d+$/.test(k)?+k:k,PRE.lines[k]))}});
@@ -1122,14 +1123,19 @@ function prepRun(){
     prepLog('Tareas: '+tasks.length+' ('+tasks.filter(function(t){return t.near}).length+' en nudos).');
     var i=0;
     function next(){
-      if(i>=tasks.length){prepRunning=false;if(btn)btn.disabled=false;prepLog('Terminado. Pulsa «Descargar fichero».');prepRefresh();return}
+      if(i>=tasks.length){prepRunning=false;if(btn)btn.disabled=false;
+        /* si fallaron tareas (servidores saturados), otra vuelta dentro de un rato */
+        if(fails&&++PREP_ROUND<PREP_ROUNDS){prepLog('Vuelta terminada con '+fails+' fallos. Reintento en '+PREP_RETRY_MIN+' min ('+PREP_ROUND+'/'+(PREP_ROUNDS-1)+').');prepRefresh();activeTimeouts.push(setTimeout(prepRun,PREP_RETRY_MIN*60000));return}
+        prepLog('Terminado. Pulsa «Descargar fichero».');prepRefresh();return}
       var t=tasks[i++],line=t.line,lbl=(t.kind==='enr'?'Completando ':'Calculando ')+lineLabel(line);
       prepLog(lbl+'…');
       var o={step:500,waitOn429:true,onProg:function(p,m){setPrepState('Tarea '+i+'/'+tasks.length+(t.near?' · nudo':'')+': <b>'+escH(lbl)+'</b><br>'+escH(m))}};
       var job=t.kind==='enr'?prepGet(t.key).then(function(p){return enrichLineProfile(p,line,o)}):computeLineProfile(line,o);
       job.then(function(prof){return prepPut(t.key,prof).then(function(){prepLog((prof.chk&&prof.chk.estado!=='ok'?'⚠ ':'✔ ')+lineLabel({ref:prof.ref,name:prof.name})+' ('+prof.km.toFixed(1)+' km, '+prof.st.length+' estaciones, '+((prof.ramales||[]).length)+' ramales)'+(prof.chk&&prof.chk.estado!=='ok'?' · revisar: '+prof.chk.motivos.join('; '):''))})})
-        .catch(function(e){prepLog('✘ '+lineLabel(line)+': '+((e&&e.message)||'error'));if(t.kind==='calc')return prepPut(t.key,{error:String((e&&e.message)||'error')})})
-        .then(function(){activeTimeouts.push(setTimeout(next,1500))});
+        .then(function(){return 1500},function(e){fails++;var m=(e&&e.message)||'error';prepLog('✘ '+lineLabel(line)+': '+m);
+          /* OpenStreetMap sin respuesta: pausa antes de la siguiente tarea; el fallo no se guarda y se reintenta en otra vuelta */
+          var osm=/servidor de OpenStreetMap/.test(m);if(t.kind==='calc'&&!osm)return prepPut(t.key,{error:String(m)}).then(function(){return 1500});return osm?PREP_OSM_PAUSE_MIN*60000:1500})
+        .then(function(w){if(w>60000)setPrepState('Servidores de OpenStreetMap saturados. Sigo en '+Math.round(w/60000)+' min.');activeTimeouts.push(setTimeout(next,w))});
     }
     next();
   }).catch(function(e){prepRunning=false;if(btn)btn.disabled=false;prepLog('✘ '+((e&&e.message)||e))});
