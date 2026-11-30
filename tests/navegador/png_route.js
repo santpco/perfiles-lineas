@@ -1,0 +1,14 @@
+const { chromium } = require('playwright');const fs=require('fs'),path=require('path');
+const HTML=process.argv[2],PRE=process.argv[3],OUT=process.argv[4],NM=path.join(__dirname,'..','..','node_modules');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1400,height:900}});
+await c.route('**/*',r=>{const u=r.request().url();
+ if(u.startsWith('http://perfiles.test/'))return u.endsWith('perfiles-adif.json')?r.fulfill({contentType:'application/json',body:fs.readFileSync(PRE)}):r.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(HTML)});
+ if(u.includes('leaflet@1.9.4/dist/leaflet.js'))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(NM+'/leaflet/dist/leaflet.js')});
+ if(u.includes('leaflet@1.9.4/dist/leaflet.css'))return r.fulfill({contentType:'text/css',body:fs.readFileSync(NM+'/leaflet/dist/leaflet.css')});
+ if(u.includes('chart.js@4.4.1'))return r.fulfill({contentType:'application/javascript',body:fs.readFileSync(NM+'/chart.js/dist/chart.umd.js')});
+ return r.abort();});
+const p=await c.newPage();await p.goto('http://perfiles.test/');await p.waitForFunction(()=>PRE&&LINE_INDEX.length>50);
+await p.click('#mRoute');await p.fill('#rtA','Madrid-Chamartín-Clara Campoamor');await p.fill('#rtB','Hendaia');await p.click('text=▶ Perfil de ruta');
+await p.waitForFunction(()=>lineMode&&pData.length>100);
+const d=await p.evaluate(()=>{const W=3000,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);drawProfileCanvas(x,W,H,Math.round(W*.05),'');return c.toDataURL('image/png')});
+fs.writeFileSync(OUT,Buffer.from(d.split(',')[1],'base64'));await b.close()})();

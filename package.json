@@ -1,0 +1,14 @@
+{
+  "name": "perfiles-lineas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Perfiles de altitud de líneas ferroviarias (web de un solo fichero).",
+  "scripts": {
+    "test": "node tests/ejecutar.js"
+  },
+  "devDependencies": {
+    "chart.js": "4.4.1",
+    "leaflet": "1.9.4",
+    "playwright": "^1.48.0"
+  }
+}
