@@ -567,7 +567,8 @@ function projectStations(stNodes,paths,sampleSets){
     var la=n.lat!=null?n.lat:(n.center&&n.center.lat),lo=n.lon!=null?n.lon:(n.center&&n.center.lon);if(la==null)return;
     var best=1e12,bp=0,bd=0,ci=Math.floor(la/GC),cj=Math.floor(lo/GC);
     for(var ga=-1;ga<=1;ga++)for(var gb=-1;gb<=1;gb++){var cell=PG[(ci+ga)+','+(cj+gb)];if(!cell)continue;for(var c=0;c<cell.length;c++){var pk=paths[cell[c][0]][cell[c][1]],dd=hav(la,lo,pk.lat,pk.lon);if(dd<best){best=dd;bp=cell[c][0];bd=pk.d}}}
-    if(best>200)return;
+    /* estación término: sus vías suelen estar marcadas como apartadero y no entran en el trazado; vale si está a menos de 700 m del final de una vía */
+    if(best>200){var e2=1e12;paths.forEach(function(pth,pi){[pth[0],pth[pth.length-1]].forEach(function(pk){var dd=hav(la,lo,pk.lat,pk.lon);if(dd<e2){e2=dd;bp=pi;bd=pk.d}})});if(e2>700)return}
     var S=sampleSets[bp],bi=0,bk=1e12;for(var k2=0;k2<S.length;k2++){var dk=Math.abs(S[k2].d-bd);if(dk<bk){bk=dk;bi=k2}}
     seen[nm]=1;var ele=parseFloat(String(n.tags.ele||'').replace(',','.'));
     out[bp].push([nm,+(S[bi].d/1000).toFixed(3),Math.round(S[bi].alt),+la.toFixed(5),+lo.toFixed(5),isFinite(ele)?Math.round(ele):null]);
@@ -628,8 +629,12 @@ function enrichLineProfile(prof,line,opts){
       brs.forEach(finishSamples);
       /* estaciones: las que ya tiene el perfil se quedan; las nuevas van al ramal más cercano */
       var have={};(prof.st||[]).forEach(function(s){have[s[0]]=1});
-      var sts=projectStations(res.st,[built.path].concat(pieces),[[{d:0,alt:0}]].concat(brs.map(function(b){return b.samples})));
-      prof.ramales=brs.map(function(b,ix){return {km:+(b.samples[b.samples.length-1].d/1000).toFixed(3),p:rowsOf(b.samples),st:sts[ix+1].filter(function(s){return !have[s[0]]})}});
+      var sts=projectStations(res.st,[built.path].concat(pieces),[built.path.map(function(p){return {d:p.d,alt:0}})].concat(brs.map(function(b){return b.samples})));
+      prof.ramales=brs.map(function(b,ix){return {km:+(b.samples[b.samples.length-1].d/1000).toFixed(3),p:rowsOf(b.samples),st:sts[ix+1].filter(function(s){have[s[0]]=1;return true})}});
+      /* estaciones nuevas del recorrido principal (por ejemplo, estaciones término): se proyectan sobre el perfil guardado */
+      sts[0].forEach(function(s){if(have[s[0]])return;var pr=projOnPath(prof.p,s[3],s[4]),P=prof.p,i=0;if(pr.m>700)return;while(i<P.length-2&&P[i+1][0]<pr.km)i++;
+        var t=(pr.km-P[i][0])/((P[i+1][0]-P[i][0])||1);prof.st.push([s[0],+pr.km.toFixed(3),Math.round(P[i][1]+t*(P[i+1][1]-P[i][1])),s[3],s[4],s[5]]);have[s[0]]=1});
+      prof.st.sort(function(a,b){return a[1]-b[1]});
       prof.anchos=1;
       return checkProfile(prof);
     });
