@@ -47,6 +47,7 @@
 "290";"Acceso al Cambiador de Zaragoza-Delicias";0.3;;;0;0;;;"";0;0;0;revisar;"perfil de menos de 1 km (acceso o enlace, no una línea)"
 "300";"Línea 300: Albacete Los Llanos – Madrid-Chamartín-Clara Campoamor";286.9;488.6;-41.3;30;0;;;"";19;276;0;revisar;"longitud -41.3 % frente al catálogo oficial"
 "310";"Línea 310: Utiel – València - Sant Isidre";86.6;351.1;-75.3;14;0;;;"";29;36;5;revisar;"longitud -75.3 % frente al catálogo oficial"
+"320";"Línea 320";0.0;228.3;-100;0;0;;;"";0;0;0;revisar;"longitud -100 % frente al catálogo oficial; el perfil recorre poca parte de la vía de OSM; perfil de menos de 1 km (acceso o enlace, no una línea)"
 "7352338";"Linea Gandia-Silla";51.7;;;8;0;;;"";6;10.7;0;ok;""
 "342";"342 - Alcoi - Xàtiva";63.7;63.7;0;11;0;;;"";31;5;1;ok;""
 "352";"FFCC Murcia – Cartagena";64.8;;;5;0;;;"";22;25.5;0;ok;""
