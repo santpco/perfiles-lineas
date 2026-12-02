@@ -18,6 +18,7 @@
 "082";"Línea 082";84.1;84.1;0;1;0;;;"";26;2.3;1;ok;""
 "084";"Línea de Alta Velocidad Venta de Baños-León";127.6;;;5;0;;;"";22;99.1;0;ok;""
 "100";"Línea Madrid-Hendaya";640.5;642;-0.2;89;0;;;"";30;558.5;10;ok;""
+"102";"Línea 102: Colmenar Viejo – Madrid-Chamartín-Clara Campoamor";27.0;280.9;-90.4;6;0;;;"";22;24.5;0;revisar;"longitud -90.4 % frente al catálogo oficial; el perfil recorre poca parte de la vía de OSM"
 "104";"Línea 104: Alcobendas - San Sebastián de los Reyes – Universidad-Cantoblanco";7.2;6.9;4.6;4;0;;;"";6;6;0;ok;""
 "110";"Línea 110";0.5;62.7;-99.2;1;0;;;"";0;0;0;revisar;"longitud -99.2 % frente al catálogo oficial; el perfil recorre poca parte de la vía de OSM; perfil de menos de 1 km (acceso o enlace, no una línea)"
 "116";"";;;;;;;;;;;;error;"OpenStreetMap no tiene trazado para esta línea."
