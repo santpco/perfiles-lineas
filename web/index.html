@@ -271,9 +271,9 @@ function loadLineIndex(forceOsm){
    q: consulta de vías; estado: '' en servicio, 'obras', 'fuera de servicio'; nombre: del catálogo oficial. */
 var LINE_OSM={
   '116':{q:'way["ref"="116"]',estado:'obras',nombre:'Cercedilla – Los Cotos'},
-  '154':{q:'way["name"="Ramal de Viella"]',estado:'',nombre:'Tudela Veguín – Lugo Llanera (Ramal de Viella)'},
-  '322':{q:'way["name"="FF.CC. Murcia – Águilas"]',estado:'fuera de servicio',nombre:'Murcia Cargas – Águilas'},
-  '794':{q:'way["name"="Ramal a la Central Térmica de Velilla"]',estado:'',nombre:'Guardo – Térmica Velilla'}};
+  '154':{q:'way["name"="Ramal de Viella"]',bb:'43.30,-5.95,43.50,-5.70',estado:'',nombre:'Tudela Veguín – Lugo Llanera (Ramal de Viella)'},
+  '322':{q:'way["name"="FF.CC. Murcia – Águilas"]',bb:'37.30,-2.00,38.10,-1.00',estado:'fuera de servicio',nombre:'Murcia Cargas – Águilas'},
+  '794':{q:'way["name"="Ramal a la Central Térmica de Velilla"]',bb:'42.70,-4.95,42.95,-4.70',estado:'',nombre:'Guardo – Térmica Velilla'}};
 /* misma vía con otro número en OSM */
 var LINE_ALIAS={'786':'772'};
 /* líneas del catálogo que no se calculan (vía levantada, fuera de uso o sin dibujar en OSM) */
@@ -544,7 +544,7 @@ function fetchLineData(line,opts){
   function wq(p){return '[out:json][timeout:180];('+p+');out tags geom;'}
   /* Si la consulta completa falla (líneas muy largas, servidores saturados), se prueba solo por número y después solo por relación.
      Ejemplo real (29/11/2026, línea 050): la relación daba error 504 y la búsqueda por número respondía en 10 s. */
-  var ov=LINE_OSM[refKey(line.ref)];if(ov){pRel='';pRef=ov.q+'('+SPAIN_BBOX+');'}
+  var ov=LINE_OSM[refKey(line.ref)];if(ov){pRel='';pRef=ov.q+'('+(ov.bb||SPAIN_BBOX)+');'}   /* búsqueda por nombre: en un rectángulo pequeño, mucho más rápida */
   var tries=[pRel+pRef];if(pRel&&pRef){tries.push(pRef);tries.push(pRel)}
   function getWays(k){return opQuery(wq(tries[k]),opts.signal).catch(function(e){if((opts.signal&&opts.signal.aborted)||k+1>=tries.length)throw e;prog(4,'Servidores lentos. Pruebo una consulta más ligera…');return getWays(k+1)})}
   return getWays(0).then(function(j){
