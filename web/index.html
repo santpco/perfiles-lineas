@@ -267,10 +267,21 @@ function loadLineIndex(forceOsm){
   if(pre.length){p.catch(function(){});return Promise.resolve(LINE_INDEX)}
   return p;
 }
+/* Equivalencias con OpenStreetMap para líneas del catálogo que OSM no tiene con su número (revisado el 02/12/2026).
+   q: consulta de vías; estado: '' en servicio, 'obras', 'fuera de servicio'; nombre: del catálogo oficial. */
+var LINE_OSM={
+  '116':{q:'way["ref"="116"]',estado:'obras',nombre:'Cercedilla – Los Cotos'},
+  '154':{q:'way["name"="Ramal de Viella"]',estado:'',nombre:'Tudela Veguín – Lugo Llanera (Ramal de Viella)'},
+  '322':{q:'way["name"="FF.CC. Murcia – Águilas"]',estado:'fuera de servicio',nombre:'Murcia Cargas – Águilas'},
+  '794':{q:'way["name"="Ramal a la Central Térmica de Velilla"]',estado:'',nombre:'Guardo – Térmica Velilla'}};
+/* misma vía con otro número en OSM */
+var LINE_ALIAS={'786':'772'};
+/* líneas del catálogo que no se calculan (vía levantada, fuera de uso o sin dibujar en OSM) */
+var LINE_SKIP=['312','314','412','508','778','788'];
 function resolveLine(text){
   text=String(text||'').trim();if(!text)return null;
   if(LINE_BY_LABEL[text])return LINE_BY_LABEL[text];
-  var low=text.toLowerCase(),num=text.replace(/^l[-\s]*/i,'');
+  var low=text.toLowerCase(),num=text.replace(/^l[-\s]*/i,'');var an=refKey(num);if(LINE_ALIAS[an])num=LINE_ALIAS[an];
   for(var i=0;i<LINE_INDEX.length;i++){var r=LINE_INDEX[i].ref;if(r&&(r===num||r.replace(/^0+/,'')===num.replace(/^0+/,'')))return LINE_INDEX[i]}
   for(var k=0;k<LINE_INDEX.length;k++){if(LINE_INDEX[k].name.toLowerCase().indexOf(low)>=0)return LINE_INDEX[k]}
   /* número que no está en la lista: se busca por las vías etiquetadas con ese número */
@@ -533,10 +544,12 @@ function fetchLineData(line,opts){
   function wq(p){return '[out:json][timeout:180];('+p+');out tags geom;'}
   /* Si la consulta completa falla (líneas muy largas, servidores saturados), se prueba solo por número y después solo por relación.
      Ejemplo real (29/11/2026, línea 050): la relación daba error 504 y la búsqueda por número respondía en 10 s. */
+  var ov=LINE_OSM[refKey(line.ref)];if(ov){pRel='';pRef=ov.q+'('+SPAIN_BBOX+');'}
   var tries=[pRel+pRef];if(pRel&&pRef){tries.push(pRef);tries.push(pRel)}
   function getWays(k){return opQuery(wq(tries[k]),opts.signal).catch(function(e){if((opts.signal&&opts.signal.aborted)||k+1>=tries.length)throw e;prog(4,'Servidores lentos. Pruebo una consulta más ligera…');return getWays(k+1)})}
   return getWays(0).then(function(j){
-    var allW=(j.elements||[]).filter(function(e){return e.type==='way'&&e.geometry&&/^(rail|narrow_gauge)$/.test((e.tags||{}).railway||'')&&!excludedNet(e.tags)});
+    var okRw=ov&&ov.estado?/^(rail|narrow_gauge|construction|disused)$/:/^(rail|narrow_gauge)$/;   /* líneas en obras o fuera de servicio: también esas vías */
+    var allW=(j.elements||[]).filter(function(e){return e.type==='way'&&e.geometry&&okRw.test((e.tags||{}).railway||'')&&!excludedNet(e.tags)});
     var ways=allW.filter(function(e){return !/^(yard|siding|spur|crossover)$/.test(e.tags.service||'')});
     if(!ways.length)ways=allW;   /* accesos y ramales cortos: a veces toda la línea está marcada como ramal */
     if(!ways.length)throw new Error('OpenStreetMap no tiene trazado para esta línea.');
@@ -597,6 +610,7 @@ function computeLineProfile(line,opts){
         p:rowsOf(main.samples),st:sts[0]
       },line);
       prof.ramales=brs.map(function(b,ix){return {km:+(b.samples[b.samples.length-1].d/1000).toFixed(3),p:rowsOf(b.samples),st:sts[ix+1]}});
+      var ov2=LINE_OSM[refKey(prof.ref)];if(ov2){prof.name='Línea '+prof.ref+': '+ov2.nombre+(ov2.estado?' ('+ov2.estado+')':'');prof.estadoVia=ov2.estado}
       if(!prof.name)prof.name=autoLineName(prof);
       return checkProfile(prof);
     });
@@ -1102,7 +1116,7 @@ function prepTasks(all){
     if(!p||p.error)tasks.push({kind:'calc',key:l.id,line:l,pts:null});   /* también las que dieron error: se reintentan */
     else if(!p.anchos)tasks.push({kind:'enr',key:l.id,line:l,pts:p.p.map(function(r){return [r[2],r[3]]})});
   });
-  Object.keys(OFI_KM).forEach(function(r){if(haveRef[r])return;var k='ref'+r,p=all[k];
+  Object.keys(OFI_KM).forEach(function(r){if(haveRef[r]||LINE_ALIAS[r]||LINE_SKIP.indexOf(r)>=0)return;var k='ref'+r,p=all[k];
     if(!p||p.error)tasks.push({kind:'calc',key:k,line:{id:k,ref:r,name:''},pts:null});
     else if(!p.anchos)tasks.push({kind:'enr',key:k,line:{id:k,ref:r,name:p.name},pts:p.p.map(function(r2){return [r2[2],r2[3]]})});
   });
