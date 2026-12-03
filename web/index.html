@@ -303,16 +303,20 @@ function findGaps(ways){
   while(inT.length<C.length){var best=null;for(var i=0;i<inT.length;i++)for(var j=0;j<C.length;j++){if(inT.indexOf(j)>=0)continue;var n=near(C[inT[i]],C[j]);if(!best||n.d<best.d)best={d:n.d,a:n.a,b:n.b,j:j}}inT.push(best.j);if(best.d>3000&&best.d<200000)gaps.push(best)}
   return gaps.sort(function(a,b){return b.d-a.d}).slice(0,5);
 }
-function fillGaps(ways,opts){
-  var gaps=findGaps(ways);if(!gaps.length)return Promise.resolve(ways);
-  var gc={};ways.forEach(function(w){var g=gaugeOf(w.tags);if(g)gc[g]=(gc[g]||0)+w.geometry.length});var main=Object.keys(gc).sort(function(a,b){return gc[b]-gc[a]})[0]||'';
+function fillGaps(ways,opts,pass){
+  /* 1.ª vuelta: vías sin número en el rectángulo de cada hueco.
+     2.ª vuelta: en los huecos que quedan (≤ 40 km), también vías de otras líneas (ej. 200 en Zaragoza: el tramo Casetas–Zaragoza lleva el número 700). */
+  pass=pass||1;var gaps=findGaps(ways);if(pass===2)gaps=gaps.filter(function(g){return g.d<=40000});if(!gaps.length)return Promise.resolve(ways);
+  var gc={};ways.forEach(function(w){if(w.relleno)return;var g=gaugeOf(w.tags);if(g)gc[g]=(gc[g]||0)+w.geometry.length});var main=Object.keys(gc).sort(function(a,b){return gc[b]-gc[a]})[0]||'';
   var have={};ways.forEach(function(w){have[w.id]=1});
-  var q='[out:json][timeout:180];('+gaps.map(function(g){var m=0.03,s=Math.min(g.a.lat,g.b.lat)-m,w=Math.min(g.a.lon,g.b.lon)-m,n=Math.max(g.a.lat,g.b.lat)+m,e=Math.max(g.a.lon,g.b.lon)+m;return 'way["railway"~"^(rail|narrow_gauge)$"][!"ref"][!"service"]('+[s,w,n,e].map(function(x){return x.toFixed(4)}).join(',')+');'}).join('')+');out tags geom;';
-  if(opts.onProg)opts.onProg(5,'La línea tiene '+gaps.length+' hueco(s). Busco vías sin número que los unan…');
+  var sel=pass===1?'[!"ref"][!"service"]':'[!"service"]';
+  var q='[out:json][timeout:180];('+gaps.map(function(g){var m=0.03,s=Math.min(g.a.lat,g.b.lat)-m,w=Math.min(g.a.lon,g.b.lon)-m,n=Math.max(g.a.lat,g.b.lat)+m,e=Math.max(g.a.lon,g.b.lon)+m;return 'way["railway"~"^(rail|narrow_gauge)$"]'+sel+'('+[s,w,n,e].map(function(x){return x.toFixed(4)}).join(',')+');'}).join('')+');out tags geom;';
+  if(opts.onProg)opts.onProg(5,'La línea tiene '+gaps.length+' hueco(s). Busco vías que los unan ('+pass+'/2)…');
   return opQuery(q,opts.signal).then(function(j){
     var add=(j.elements||[]).filter(function(e){if(e.type!=='way'||!e.geometry||have[e.id]||excludedNet(e.tags))return false;var g=gaugeOf(e.tags);return !main||!g||g===main||g==='X'||(main==='X'&&g!=='M')});
-    add.forEach(function(e){e.relleno=1});
-    return ways.concat(add);
+    add.forEach(function(e){e.relleno=pass});
+    var all=ways.concat(add);
+    return pass===1?fillGaps(all,opts,2):all;
   },function(e){if(opts.signal&&opts.signal.aborted)throw e;return ways});
 }
 /* líneas del catálogo que no se calculan (vía levantada, fuera de uso o sin dibujar en OSM) */
