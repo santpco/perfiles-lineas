@@ -317,7 +317,7 @@ function fillGaps(ways,opts,pass){
     add.forEach(function(e){e.relleno=pass});
     var all=ways.concat(add);
     return pass===1?fillGaps(all,opts,2):all;
-  },function(e){if(opts.signal&&opts.signal.aborted)throw e;return ways});
+  },function(e){if((opts.signal&&opts.signal.aborted)||opts.strictStations)throw e;return ways});   /* en la preparación, si falla OSM se reintenta más tarde */
 }
 /* líneas del catálogo que no se calculan (vía levantada, fuera de uso o sin dibujar en OSM) */
 var LINE_SKIP=['312','314','412','508','778','788'];
