@@ -2,7 +2,7 @@
 
 Web para hacer perfiles de altitud de líneas de ferrocarril en España.
 
-- Web publicada: https://perfiles-lineas.netlify.app
+- Web publicada: https://santpco.github.io/perfiles-lineas/ (GitHub Pages)
 - Proyecto personal y extraoficial. Los datos son orientativos.
 
 ## Qué hace
@@ -28,9 +28,16 @@ Web para hacer perfiles de altitud de líneas de ferrocarril en España.
 
 ## Publicar
 
-Netlify publica la carpeta `web/` (ver `netlify.toml`).
+GitHub Pages publica la rama `gh-pages`, que solo lleva el contenido de `web/`.
 
-- El sitio está enlazado a este repositorio: cada cambio en la rama `main` se publica solo, en uno o dos minutos.
+Después de cada cambio en `main`:
+
+```
+git subtree split --prefix web -b gh-pages
+git push -f origin gh-pages
+```
+
+La web se actualiza en uno o dos minutos. (Netlify dejó de publicar el 03/12/2026 por falta de créditos.)
 
 ## Preparar las líneas (fichero precalculado)
 
