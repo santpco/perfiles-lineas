@@ -280,8 +280,8 @@ var LINE_OSM={
   '154':{q:'way["name"="Ramal de Viella"]',bb:'43.30,-5.95,43.50,-5.70',estado:'',nombre:'Tudela Veguín – Lugo Llanera (Ramal de Viella)'},
   '322':{q:'way["name"="FF.CC. Murcia – Águilas"]',bb:'37.30,-2.00,38.10,-1.00',estado:'fuera de servicio',nombre:'Murcia Cargas – Águilas'},
   '794':{q:'way["name"="Ramal a la Central Térmica de Velilla"]',bb:'42.70,-4.95,42.95,-4.70',estado:'',nombre:'Guardo – Térmica Velilla'},
-  /* tramo extra (no es una línea del catálogo): sus vías están marcadas como apartadero y llevan los números de Rodalies */
-  'FRA':{q:'way["railway"="rail"]["ref"~"R2S"]',bb:'41.375,2.170,41.425,2.215',estado:'',nombre:'Acceso a Barcelona-Estació de França',extra:true,anyService:true}};
+  /* tramo extra: final de la línea 200 (Clot – Estació de França por el Ramal de Glòries), para unirlo en las rutas */
+  'FRA':{q:'way["name"~"^(Ramal de Glòries|Bifurcació Clot)$"]',bb:'41.375,2.170,41.425,2.215',estado:'',nombre:'Acceso a Barcelona-Estació de França (Ramal de Glòries)',extra:true}};
 var EXTRA_LINES=['FRA'];
 /* misma vía con otro número en OSM */
 var LINE_ALIAS={'786':'772'};
