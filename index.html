@@ -1242,7 +1242,10 @@ function prepRun(){
       var t=tasks[i++],line=t.line,lbl=(t.kind==='enr'?'Completando ':'Calculando ')+lineLabel(line);
       prepLog(lbl+'…');
       var o={step:500,waitOn429:true,strictStations:true,onProg:function(p,m){setPrepState('Tarea '+i+'/'+tasks.length+(t.near?' · nudo':'')+': <b>'+escH(lbl)+'</b><br>'+escH(m))}};
-      var job=t.kind==='enr'?prepGet(t.key).then(function(p){return enrichLineProfile(p,line,o)}):computeLineProfile(line,o).then(function(p){if(t.gap)p.huecos=1;return p});
+      var job=t.kind==='enr'?prepGet(t.key).then(function(p){return enrichLineProfile(p,line,o)}):computeLineProfile(line,o).then(function(p){if(!t.gap)return p;p.huecos=1;
+        /* el relleno nunca puede acortar la línea: si sale más corta (consulta distinta, trozo suelto), se queda la anterior.
+           Caso real (04/12/2026): la 160 pasó de 88,5 km a 1,1 km. */
+        return prepGet(t.key).then(function(old){old=old||(PRE&&PRE.lines&&PRE.lines[t.key]);if(old&&!old.error&&old.km>p.km+0.5){old.huecos=1;prepLog('= '+lineLabel(line)+': el relleno no mejora ('+p.km.toFixed(1)+' km frente a '+old.km.toFixed(1)+' km). Se queda la anterior.');return old}return p})});
       if(t.gap)o.strictStations=true;
       job.then(function(prof){return prepPut(t.key,prof).then(function(){prepLog((prof.chk&&prof.chk.estado!=='ok'?'⚠ ':'✔ ')+lineLabel({ref:prof.ref,name:prof.name})+' ('+prof.km.toFixed(1)+' km, '+prof.st.length+' estaciones, '+((prof.ramales||[]).length)+' ramales)'+(prof.chk&&prof.chk.estado!=='ok'?' · revisar: '+prof.chk.motivos.join('; '):''))})})
         .then(function(){return 1500},function(e){fails++;var m=(e&&e.message)||'error';prepLog('✘ '+lineLabel(line)+': '+m);
