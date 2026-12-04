@@ -279,7 +279,10 @@ var LINE_OSM={
   '116':{q:'way["ref"="116"]',estado:'obras',nombre:'Cercedilla – Los Cotos'},
   '154':{q:'way["name"="Ramal de Viella"]',bb:'43.30,-5.95,43.50,-5.70',estado:'',nombre:'Tudela Veguín – Lugo Llanera (Ramal de Viella)'},
   '322':{q:'way["name"="FF.CC. Murcia – Águilas"]',bb:'37.30,-2.00,38.10,-1.00',estado:'fuera de servicio',nombre:'Murcia Cargas – Águilas'},
-  '794':{q:'way["name"="Ramal a la Central Térmica de Velilla"]',bb:'42.70,-4.95,42.95,-4.70',estado:'',nombre:'Guardo – Térmica Velilla'}};
+  '794':{q:'way["name"="Ramal a la Central Térmica de Velilla"]',bb:'42.70,-4.95,42.95,-4.70',estado:'',nombre:'Guardo – Térmica Velilla'},
+  /* tramo extra (no es una línea del catálogo): sus vías están marcadas como apartadero y llevan los números de Rodalies */
+  'FRA':{q:'way["railway"="rail"]["ref"~"R2S"]',bb:'41.375,2.170,41.425,2.215',estado:'',nombre:'Acceso a Barcelona-Estació de França',extra:true,anyService:true}};
+var EXTRA_LINES=['FRA'];
 /* misma vía con otro número en OSM */
 var LINE_ALIAS={'786':'772'};
 /* líneas que no se completan con vías sin número (la 102 llega solo hasta Colmenar Viejo, por decisión del usuario) */
@@ -631,7 +634,7 @@ function fetchLineData(line,opts){
   return getWays(0).then(function(j){
     var okRw=ov&&ov.estado?/^(rail|narrow_gauge|construction|disused)$/:/^(rail|narrow_gauge)$/;   /* líneas en obras o fuera de servicio: también esas vías */
     var allW=(j.elements||[]).filter(function(e){return e.type==='way'&&e.geometry&&okRw.test((e.tags||{}).railway||'')&&!excludedNet(e.tags)});
-    var ways=allW.filter(function(e){return !/^(yard|siding|spur|crossover)$/.test(e.tags.service||'')});
+    var ways=ov&&ov.anyService?allW:allW.filter(function(e){return !/^(yard|siding|spur|crossover)$/.test(e.tags.service||'')});
     if(!ways.length)ways=allW;   /* accesos y ramales cortos: a veces toda la línea está marcada como ramal */
     if(!ways.length)throw new Error('OpenStreetMap no tiene trazado para esta línea.');
     if(ov||LINE_NOFILL.indexOf(refKey(line.ref))>=0||opts.noFill)return ways;
@@ -694,7 +697,7 @@ function computeLineProfile(line,opts){
         p:rowsOf(main.samples),st:sts[0]
       },line);
       prof.ramales=brs.map(function(b,ix){return {km:+(b.samples[b.samples.length-1].d/1000).toFixed(3),p:rowsOf(b.samples),st:sts[ix+1]}});
-      var ov2=LINE_OSM[refKey(prof.ref)];if(ov2){prof.name='Línea '+prof.ref+': '+ov2.nombre+(ov2.estado?' ('+ov2.estado+')':'');prof.estadoVia=ov2.estado}
+      var ov2=LINE_OSM[refKey(prof.ref)];if(ov2){prof.name=ov2.extra?ov2.nombre:'Línea '+prof.ref+': '+ov2.nombre+(ov2.estado?' ('+ov2.estado+')':'');prof.estadoVia=ov2.estado}
       if(!prof.name)prof.name=autoLineName(prof);
       return checkProfile(prof);
     });
@@ -1203,7 +1206,7 @@ function prepTasks(all){
     else if(!p.anchos)tasks.push({kind:'enr',key:l.id,line:l,pts:p.p.map(function(r){return [r[2],r[3]]})});
     else if(needsGapFill(p))tasks.push({kind:'calc',key:l.id,line:l,pts:p.p.map(function(r){return [r[2],r[3]]}),gap:1});
   });
-  Object.keys(OFI_KM).forEach(function(r){if(haveRef[r]||LINE_ALIAS[r]||LINE_SKIP.indexOf(r)>=0)return;var k='ref'+r,p=all[k];
+  Object.keys(OFI_KM).concat(EXTRA_LINES).forEach(function(r){if(haveRef[r]||LINE_ALIAS[r]||LINE_SKIP.indexOf(r)>=0)return;var k='ref'+r,p=all[k];
     if(!p||p.error)tasks.push({kind:'calc',key:k,line:{id:k,ref:r,name:''},pts:null});
     else if(!p.anchos)tasks.push({kind:'enr',key:k,line:{id:k,ref:r,name:p.name},pts:p.p.map(function(r2){return [r2[2],r2[3]]})});
     else if(needsGapFill(p))tasks.push({kind:'calc',key:k,line:{id:k,ref:r,name:''},pts:p.p.map(function(r2){return [r2[2],r2[3]]}),gap:1});
